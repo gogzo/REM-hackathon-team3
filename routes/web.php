@@ -1,12 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Portal;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::redirect('/', '/portal');
 Route::post('/locale', LocaleController::class)->name('locale');
@@ -36,6 +36,20 @@ Route::middleware(['auth', 'role:investor'])->prefix('portal')->name('portal.')-
     Route::put('/profile/password', [Portal\ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
 });
 
+// REM administration. Every write is validated by a FormRequest and written to the audit log.
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn () => Inertia::render('Admin/Overview'))->name('overview');
+    Route::get('/', Admin\OverviewController::class)->name('overview');
+
+    Route::get('/plans', [Admin\PlanController::class, 'index'])->name('plans.index');
+    Route::get('/plans/{plan}', [Admin\PlanController::class, 'show'])->name('plans.show');
+    Route::put('/plans/{plan}/review', [Admin\PlanController::class, 'review'])->name('plans.review');
+
+    Route::resource('investors', Admin\InvestorController::class)->except(['show', 'destroy'])->parameters(['investors' => 'investor']);
+    Route::patch('/investors/{investor}/toggle', [Admin\InvestorController::class, 'toggle'])->name('investors.toggle');
+
+    Route::resource('categories', Admin\CategoryController::class)->except('show');
+    Route::resource('projects', Admin\ProjectController::class)->except('show');
+    Route::resource('projects.updates', Admin\ProjectUpdateController::class)->except(['index', 'show'])->scoped();
+
+    Route::get('/audit-log', [Admin\AuditLogController::class, 'index'])->name('audit.index');
 });

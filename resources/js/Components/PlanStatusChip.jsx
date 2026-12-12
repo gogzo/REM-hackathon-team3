@@ -7,12 +7,12 @@ const TONES = {
     reviewed: 'bg-emerald-600/10 text-emerald-700 border-emerald-600/30',
 };
 
-export default function PlanStatusChip({ plan }) {
+export default function PlanStatusChip({ plan, withDate = true }) {
     const { t, locale } = useT();
     if (!plan) return null;
 
     const label =
-        plan.status === 'submitted'
+        plan.status === 'submitted' && withDate
             ? t('plan.status.submitted_on', { date: formatDate(plan.submitted_at, locale) })
             : t(`plan.status.${plan.status}`);
 

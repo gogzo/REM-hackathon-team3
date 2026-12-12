@@ -113,6 +113,7 @@ class PlanSaveTest extends TestCase
 
         $this->assertFalse($this->investor->can('view', $otherPlan));
         $this->assertFalse($this->investor->can('update', $otherPlan));
+        $this->actingAs($this->investor)->get("/admin/plans/{$otherPlan->id}")->assertForbidden();
 
         // The investor's own page never carries another investor's capital.
         $this->actingAs($this->investor)->get('/portal/plan')->assertOk()->assertDontSee('777777');
