@@ -16,7 +16,7 @@ export default function AuditLogIndex({ logs, filters, users, actions }) {
         { key: 'action', label: t('admin.audit.action'), render: (l) => <code className="rounded bg-ivory-100 px-1.5 py-0.5 text-xs">{l.action}</code> },
         { key: 'subject', label: t('admin.audit.subject'), render: (l) => l.subject ?? '—' },
         {
-            key: 'changes',
+            key: 'changes', wide: true,
             label: t('admin.audit.changes'),
             render: (l) =>
                 l.changes ? (

@@ -2,32 +2,26 @@ import FigureTag from '@/Components/FigureTag';
 import ProgressBar from '@/Components/ProgressBar';
 import useT from '@/hooks/useT';
 import { formatEur, formatPct } from '@/lib/format';
+import { planStatus } from '@/lib/plan';
 
 /** Sticky total: X% / 100%, what is missing, the simulated weighted return and the confirm button. */
 export default function PlanSummary({ calc, capital, canSubmit, processing, onSubmit }) {
     const { t, locale } = useT();
     const total = calc.totalPercent;
-    const diff = total - 100;
-
-    const status =
-        diff > 0
-            ? { text: t('plan.reduce_by', { n: diff }), tone: 'text-loss-600', bar: 'loss' }
-            : diff < 0
-              ? { text: t('plan.add_more', { n: -diff }), tone: 'text-navy-600', bar: 'navy' }
-              : { text: t('plan.ready'), tone: 'text-emerald-700', bar: 'emerald' };
+    const status = planStatus(total, calc.rows.length);
 
     return (
         <div className="rounded-2xl border border-ivory-200 bg-white p-5 shadow-[0_8px_30px_rgba(11,20,36,0.06)]">
             <div className="flex items-baseline justify-between gap-3">
                 <span className="text-sm text-navy-600">{t('plan.total_allocation')}</span>
                 <span className="figure text-2xl text-navy-900">
-                    <span className={diff > 0 ? 'text-loss-600' : ''}>{total}%</span>
+                    <span className={total > 100 ? 'text-loss-600' : ''}>{total}%</span>
                     <span className="text-navy-600"> / 100%</span>
                 </span>
             </div>
             <ProgressBar value={Math.min(total, 100)} tone={status.bar} label={t('plan.total_allocation')} className="mt-3" />
             <p role="status" aria-live="polite" className={`mt-2 text-sm font-medium ${status.tone}`}>
-                {status.text}
+                {t(status.key, status.params)}
             </p>
 
             <dl className="mt-4 space-y-2 border-t border-ivory-200 pt-4 text-sm">

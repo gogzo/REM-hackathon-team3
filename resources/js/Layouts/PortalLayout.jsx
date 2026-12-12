@@ -66,18 +66,26 @@ export default function PortalLayout({ title, children }) {
             </aside>
 
             <div className="lg:pl-64">
-                <header className="bg-navy-950 px-5 pt-5 pb-6 text-ivory-50 lg:bg-transparent lg:px-10 lg:pt-10 lg:pb-2 lg:text-navy-900">
+                {/* Phone: one compact row (mark, greeting + title, language) and the demo badge; desktop: title row only. */}
+                <header className="bg-navy-950 px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-4 text-ivory-50 lg:bg-transparent lg:px-10 lg:pt-10 lg:pb-2 lg:text-navy-900">
                     <div className="mx-auto max-w-[1100px]">
-                        <div className="flex items-center justify-between gap-3 lg:hidden">
-                            <Brand compact />
-                            <LanguageSwitch />
-                        </div>
-                        <div className="mt-5 flex flex-wrap items-end justify-between gap-3 lg:mt-0">
-                            <div>
-                                {firstName && <p className="text-sm text-ivory-100/80 lg:text-navy-600">{t('portal.welcome', { name: firstName })}</p>}
-                                <h1 className="mt-1 font-display text-3xl font-semibold lg:text-4xl">{title}</h1>
+                        <div className="flex items-center gap-3 lg:items-end lg:justify-between">
+                            <span className="lg:hidden">
+                                <Brand markOnly />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                                {firstName && <p className="truncate text-xs text-ivory-100/75 lg:text-sm lg:text-navy-600">{t('portal.welcome', { name: firstName })}</p>}
+                                <h1 className="line-clamp-2 font-display text-2xl leading-tight font-semibold lg:mt-1 lg:text-4xl">{title}</h1>
                             </div>
-                            <DemoBadge className="lg:border-champagne-500 lg:text-champagne-700" />
+                            <span className="shrink-0 lg:hidden">
+                                <LanguageSwitch />
+                            </span>
+                            <span className="hidden lg:block">
+                                <DemoBadge onLight />
+                            </span>
+                        </div>
+                        <div className="mt-3 lg:hidden">
+                            <DemoBadge />
                         </div>
                     </div>
                 </header>
@@ -101,10 +109,11 @@ export default function PortalLayout({ title, children }) {
                                 <Link
                                     href={item.href}
                                     aria-current={active ? 'page' : undefined}
-                                    className={`flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${
-                                        active ? 'text-champagne-400' : 'text-ivory-100/70'
+                                    className={`relative flex min-h-16 flex-col items-center justify-center gap-1 text-[11px] ${
+                                        active ? 'font-semibold text-champagne-400' : 'text-ivory-100/70'
                                     }`}
                                 >
+                                    {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-champagne-400" aria-hidden="true" />}
                                     <item.icon className="size-5" aria-hidden="true" />
                                     {t(item.key)}
                                 </Link>

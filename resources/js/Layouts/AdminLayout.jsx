@@ -76,7 +76,7 @@ export default function AdminLayout({ title, actions, children }) {
                         <h1 className="font-display text-3xl font-semibold text-navy-900">{title}</h1>
                         <div className="flex flex-wrap items-center gap-3">
                             {actions}
-                            <DemoBadge className="border-champagne-500 text-champagne-700" />
+                            <DemoBadge onLight />
                         </div>
                     </div>
                     {children}

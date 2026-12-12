@@ -23,7 +23,7 @@ export default function PlansIndex({ plans, filters }) {
         },
         { key: 'capital', label: t('plan.capital'), align: 'right', render: (p) => formatEur(p.capital, locale) },
         {
-            key: 'allocation',
+            key: 'allocation', wide: true,
             label: t('admin.plans.allocation'),
             className: 'text-navy-600',
             render: (p) => p.allocations.map((a) => `${pick(a.category, 'short')} ${a.percent}%`).join(' · '),

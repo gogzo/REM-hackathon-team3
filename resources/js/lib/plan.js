@@ -29,3 +29,23 @@ export function computePlan(capital, allocations, categories) {
 }
 
 export const amount = (capital, percent) => Math.floor(((Number(capital) || 0) * percent) / 100);
+
+/**
+ * What the investor should do next, from the total percent: shared by the summary card and the phone's sticky bar.
+ * @returns {{ key: string, params?: object, tone: string, bar: string }}
+ */
+export function planStatus(totalPercent, selectedCount) {
+    if (selectedCount === 0) return { key: 'plan.pick_first', tone: 'text-navy-600', bar: 'navy' };
+    const diff = totalPercent - 100;
+    if (diff > 0) return { key: 'plan.reduce_by', params: { n: diff }, tone: 'text-loss-600', bar: 'loss' };
+    if (diff < 0) return { key: 'plan.add_more', params: { n: -diff }, tone: 'text-navy-600', bar: 'navy' };
+    return { key: 'plan.ready', tone: 'text-emerald-700', bar: 'emerald' };
+}
+
+/** Split 100% evenly over the chosen categories in whole percents; the first ones take the remainder (e.g. 34/33/33). */
+export function splitEvenly(ids) {
+    if (ids.length === 0) return {};
+    const base = Math.floor(100 / ids.length);
+    const rest = 100 - base * ids.length;
+    return Object.fromEntries(ids.map((id, i) => [id, base + (i < rest ? 1 : 0)]));
+}

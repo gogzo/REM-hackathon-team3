@@ -1,9 +1,10 @@
-import { CheckCircle2 } from 'lucide-react';
-import { useState } from 'react';
+import { CheckCircle2, Scale } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import AllocationCard from '@/Components/AllocationCard';
 import CapitalInput from '@/Components/CapitalInput';
 import Card from '@/Components/Card';
 import Disclaimer from '@/Components/Disclaimer';
+import MobilePlanBar from '@/Components/MobilePlanBar';
 import PlanStatusChip from '@/Components/PlanStatusChip';
 import PlanSummary from '@/Components/PlanSummary';
 import usePlanDraft from '@/hooks/usePlanDraft';
@@ -16,6 +17,12 @@ export default function Investments({ categories, plan }) {
     const draft = usePlanDraft(plan, categories);
     const { form, calc } = draft;
     const [sent, setSent] = useState(false);
+    const sentRef = useRef(null);
+
+    // On a phone the confirm button is at the bottom; bring the confirmation into view.
+    useEffect(() => {
+        if (sent) sentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, [sent]);
 
     const submit = () => {
         setSent(false);
@@ -32,21 +39,32 @@ export default function Investments({ categories, plan }) {
                             <h2 className="font-display text-2xl font-semibold">{t('plan.card_title')}</h2>
                             <PlanStatusChip plan={plan} />
                         </div>
-                        <p className="mt-1 text-sm text-navy-600">{t('plan.subtitle')}</p>
+                        <p className="mt-1 hidden text-sm text-navy-600 lg:block">{t('plan.subtitle')}</p>
                         <div className="mt-5">
                             <CapitalInput value={draft.capital} onChange={draft.setCapital} error={form.errors.capital} />
                         </div>
                     </Card>
 
                     {sent && (
-                        <div role="status" className="flex gap-3 rounded-2xl border border-emerald-600/30 bg-emerald-600/5 p-4 text-sm text-emerald-700">
+                        <div ref={sentRef} role="status" className="flex gap-3 rounded-2xl border border-emerald-600/30 bg-emerald-600/5 p-4 text-sm text-emerald-700">
                             <CheckCircle2 className="size-5 shrink-0" aria-hidden="true" />
                             <p>{t('plan.sent')}</p>
                         </div>
                     )}
 
                     <fieldset className="space-y-3">
-                        <legend className="label-caps mb-3">{t('plan.choose_sectors')}</legend>
+                        <legend className="sr-only">{t('plan.choose_sectors')}</legend>
+                        <div className="flex items-end justify-between gap-3">
+                            <div>
+                                <p className="label-caps" aria-hidden="true">{t('plan.choose_sectors')}</p>
+                                <p className="mt-1 text-sm text-navy-600">{t('plan.sectors_hint')}</p>
+                            </div>
+                            {Object.keys(draft.allocations).length >= 2 && calc.totalPercent !== 100 && (
+                                <button type="button" onClick={draft.spreadEvenly} className="btn-secondary min-h-10 shrink-0 px-3 text-xs">
+                                    <Scale className="size-4" aria-hidden="true" /> {t('plan.split_evenly')}
+                                </button>
+                            )}
+                        </div>
                         {categories.map((category) => {
                             const selected = category.id in draft.allocations;
                             const percent = draft.allocations[category.id] ?? 0;
@@ -79,21 +97,9 @@ export default function Investments({ categories, plan }) {
                 </aside>
             </div>
 
-            <div className="h-16 lg:hidden" aria-hidden="true" />
-            {/* Mobile: the running total stays in view above the bottom navigation. */}
-            <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-ivory-200 bg-white/95 px-4 py-2 backdrop-blur lg:hidden">
-                <div className="mx-auto flex max-w-[1100px] items-center justify-between gap-3">
-                    <p className="text-sm">
-                        <span className={`font-semibold tabular-nums ${calc.totalPercent > 100 ? 'text-loss-600' : calc.totalPercent === 100 ? 'text-emerald-700' : ''}`}>
-                            {calc.totalPercent}%
-                        </span>
-                        <span className="text-navy-600"> / 100%</span>
-                    </p>
-                    <button type="button" onClick={submit} disabled={!draft.canSubmit} className="btn-primary min-h-11 px-5">
-                        {t('plan.confirm')}
-                    </button>
-                </div>
-            </div>
+            {/* Room for the pinned bar, so the last card is not hidden behind it. */}
+            <div className="h-20 lg:hidden" aria-hidden="true" />
+            <MobilePlanBar calc={calc} canSubmit={draft.canSubmit} processing={form.processing} onSubmit={submit} />
         </PortalLayout>
     );
 }

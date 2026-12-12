@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useMemo } from 'react';
-import { computePlan } from '@/lib/plan';
+import { computePlan, splitEvenly } from '@/lib/plan';
 
 export const NEW_CATEGORY_PERCENT = 10;
 const DEFAULT_CAPITAL = 100000;
@@ -29,6 +29,9 @@ export default function usePlanDraft(plan, categories) {
 
     const setCapital = (value) => form.setData('capital', value);
 
+    // One tap to reach 100% with the categories already chosen.
+    const spreadEvenly = () => form.setData('allocations', splitEvenly(Object.keys(allocations)));
+
     const canSubmit = calc.totalPercent === 100 && capital >= 1000 && !form.processing;
 
     const submit = (options = {}) => {
@@ -42,5 +45,5 @@ export default function usePlanDraft(plan, categories) {
         form.put('/portal/plan', { preserveScroll: true, ...options });
     };
 
-    return { form, capital, allocations, calc, toggle, setPercent, setCapital, canSubmit, submit };
+    return { form, capital, allocations, calc, toggle, setPercent, setCapital, spreadEvenly, canSubmit, submit };
 }
