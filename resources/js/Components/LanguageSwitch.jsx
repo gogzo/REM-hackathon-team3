@@ -9,7 +9,7 @@ export default function LanguageSwitch({ className = '' }) {
     };
 
     return (
-        <div role="group" aria-label={t('locale.label')} className={`inline-grid grid-cols-2 border border-line-2 text-xs font-medium ${className}`}>
+        <div role="group" aria-label={t('locale.label')} className={`inline-grid grid-cols-2 border border-line-2 text-sm font-medium ${className}`}>
             {['mk', 'en'].map((code, i) => (
                 <button
                     key={code}

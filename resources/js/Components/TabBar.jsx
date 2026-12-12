@@ -131,7 +131,7 @@ export default function TabBar({ items, activeIndex, currentIndex = activeIndex,
                                 prefetch="mount"
                                 cacheFor="1m"
                                 aria-current={i === currentIndex ? 'page' : undefined}
-                                className={`flex h-full flex-col items-center justify-center gap-0.5 pb-1 text-xs transition-colors duration-200 ${active ? 'font-bold text-ink' : 'font-medium text-ink-3 active:text-ink'}`}
+                                className={`flex h-full flex-col items-center justify-center gap-0.5 pb-1 text-[13px] transition-colors duration-200 ${active ? 'font-bold text-ink' : 'font-medium text-ink-3 active:text-ink'}`}
                             >
                                 <item.icon
                                     className={`text-2xl transition-[color,transform] duration-300 ease-out ${active ? 'tab-icon-on -translate-y-0.5 text-accent' : ''}`}

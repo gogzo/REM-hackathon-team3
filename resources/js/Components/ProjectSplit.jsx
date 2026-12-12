@@ -80,7 +80,7 @@ function ProjectRow({ project, amount, locked, remaining, step, onAmount, onRest
                 <Thumb project={project} />
                 <div className="min-w-0">
                     <p className="leading-snug font-bold [overflow-wrap:anywhere] text-ink">{project.name}</p>
-                    <p className="mt-0.5 text-[13px] text-ink-2 lg:text-sm">
+                    <p className="mt-0.5 text-sm text-ink-2 lg:text-sm">
                         {pick(project, 'location')} · {t('plan.project_target')} {formatPct(project.target_return)}
                     </p>
                     <p className="mt-1.5">
@@ -117,7 +117,7 @@ function ProjectRow({ project, amount, locked, remaining, step, onAmount, onRest
                     <PlusIcon aria-hidden="true" />
                 </button>
                 {remaining > 0 && (
-                    <button type="button" onClick={onRest} className="btn-quiet min-h-11 shrink-0 px-2.5 text-[13px]" title={t('plan.fill_rest')}>
+                    <button type="button" onClick={onRest} className="btn-quiet min-h-11 shrink-0 px-2.5 text-sm" title={t('plan.fill_rest')}>
                         <ArrowLineDownIcon aria-hidden="true" />
                         <span className="sr-only min-[380px]:not-sr-only">{t('plan.rest')}</span>
                     </button>
@@ -125,16 +125,16 @@ function ProjectRow({ project, amount, locked, remaining, step, onAmount, onRest
             </div>
 
             {inUse && amount > locked && (
-                <p className="mt-2 flex items-start gap-1.5 text-[13px] font-semibold text-ink lg:text-sm">
+                <p className="mt-2 flex items-start gap-1.5 text-sm font-semibold text-ink lg:text-sm">
                     <WarningIcon className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
                     {t('plan.will_lock', { n: formatEur(amount - locked, locale) })}
                 </p>
             )}
             {locked > 0 && (
-                <p id={`${id}-lock`} className="mt-2 flex items-start gap-1.5 text-[13px] text-ink-2 lg:text-sm">
+                <p id={`${id}-lock`} className="mt-2 flex items-start gap-1.5 text-sm text-ink-2 lg:text-sm">
                     <LockSimpleIcon className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
                     <span>
-                        <b className="font-bold text-ink">{t('plan.locked_title', { amount: formatEur(locked, locale) })}</b> {t('plan.locked_text')}
+                        <b className="font-bold text-ink">{t('plan.locked_title', { amount: formatEur(locked, locale) })}</b> {t('plan.locked_short')}
                     </span>
                 </p>
             )}
@@ -169,7 +169,7 @@ export default function ProjectSplit({ category, percent, info, amounts, locked,
             <div className="mt-3 line-progress is-cat" data-tone={info.over ? 'over' : undefined} aria-hidden="true">
                 <span style={{ width: `${share}%` }} />
             </div>
-            <p className={`mt-1.5 text-[13px] lg:text-sm ${info.over ? 'font-semibold text-warn' : 'text-ink-2'}`} aria-live="polite">
+            <p className={`mt-1.5 text-sm ${info.over ? 'font-semibold text-warn' : 'text-ink-2'}`} aria-live="polite">
                 {info.over
                     ? t('plan.split_over', { n: formatEur(info.assigned - info.budget, locale) })
                     : t('plan.split_status', { assigned: formatEur(info.assigned, locale), rest: formatEur(info.remaining, locale) })}
@@ -194,7 +194,6 @@ export default function ProjectSplit({ category, percent, info, amounts, locked,
                     ))}
                 </ul>
             )}
-            {info.remaining > 0 && info.projects.length > 0 && <p className="mt-1 mb-2 text-[13px] text-ink-3 lg:text-sm">{t('plan.rest_note', { n: formatEur(info.remaining, locale) })}</p>}
         </section>
     );
 }

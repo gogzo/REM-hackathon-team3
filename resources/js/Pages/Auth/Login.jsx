@@ -63,7 +63,7 @@ export default function Login() {
                     {t('auth.login')}
                 </button>
             </form>
-            <p className="mt-6 text-[13px] text-ink-3">{t('auth.no_registration')}</p>
+            <p className="mt-6 text-sm text-ink-3">{t('auth.no_registration')}</p>
         </GuestLayout>
     );
 }

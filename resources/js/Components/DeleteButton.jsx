@@ -4,7 +4,7 @@ import ConfirmDialog from '@/Components/ConfirmDialog';
 import useT from '@/hooks/useT';
 
 /** Delete with a confirm step. A refusal from the server (errors.delete) is shown by FormErrorBanner. */
-export default function DeleteButton({ url, name, className = 'btn-secondary min-h-9 px-3 text-xs' }) {
+export default function DeleteButton({ url, name, className = 'btn-secondary min-h-9 px-3 text-sm' }) {
     const { t } = useT();
     const [open, setOpen] = useState(false);
     const [processing, setProcessing] = useState(false);

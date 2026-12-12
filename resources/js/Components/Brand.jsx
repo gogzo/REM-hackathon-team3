@@ -23,7 +23,7 @@ export default function Brand({ compact = false, markOnly = false }) {
     return (
         <span className="inline-flex items-center gap-2.5 text-ink">
             <Mark />
-            <span className="text-sm leading-none font-extrabold tracking-[0.12em]">
+            <span className="text-sm leading-none font-extrabold tracking-[0.12em] whitespace-nowrap">
                 REM <span className="font-medium text-ink-2">INVEST</span>
             </span>
             {!compact && <span className="sr-only">Private investor portal</span>}

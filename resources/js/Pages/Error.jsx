@@ -21,7 +21,7 @@ export default function Error({ status, title, text, home, homeUrl }) {
                     {home}
                 </a>
             </main>
-            <footer className="border-t border-line px-5 py-4 text-center text-[13px] text-ink-3">Built with Brainster Next</footer>
+            <footer className="border-t border-line px-5 py-4 text-center text-sm text-ink-3">Built with Brainster Next</footer>
         </div>
     );
 }

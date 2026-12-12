@@ -128,7 +128,7 @@ export default function PortalShell({ children }) {
                             <LanguageSwitch />
                         </span>
                         <Link href="/portal/profile" className="grid size-11 place-items-center" aria-label={t('nav.profile')}>
-                            <span className="grid size-8 place-items-center rounded-full bg-ink text-xs font-medium text-on-ink" aria-hidden="true">
+                            <span className="grid size-9 place-items-center rounded-full bg-ink text-sm font-bold text-on-ink" aria-hidden="true">
                                 {initials(user)}
                             </span>
                         </Link>

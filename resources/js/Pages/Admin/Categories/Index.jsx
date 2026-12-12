@@ -23,7 +23,7 @@ export default function CategoriesIndex({ categories }) {
                     <CategoryIcon name={c.icon} className="size-4 text-ink-2" />
                     <span>
                         {c.name_mk}
-                        <span className="block text-xs text-ink-2">{c.name_en}</span>
+                        <span className="block text-sm text-ink-2">{c.name_en}</span>
                     </span>
                 </span>
             ),
@@ -37,7 +37,7 @@ export default function CategoriesIndex({ categories }) {
             align: 'right',
             render: (c) => (
                 <div className="flex justify-end gap-2">
-                    <Link href={`/admin/categories/${c.id}/edit`} className="btn-secondary min-h-9 px-3 text-xs">{t('common.edit')}</Link>
+                    <Link href={`/admin/categories/${c.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">{t('common.edit')}</Link>
                     <DeleteButton url={`/admin/categories/${c.id}`} name={c.name_mk} />
                 </div>
             ),

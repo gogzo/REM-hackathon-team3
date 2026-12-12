@@ -95,7 +95,7 @@ export default function Profile({ profile }) {
                                 {form.data.is_public ? initials(form.data.name || '?') : '#'}
                             </span>
                             <div>
-                                <p className="text-[13px] text-ink-3">{t('profile.preview_title')}</p>
+                                <p className="text-sm text-ink-3">{t('profile.preview_title')}</p>
                                 <p className="text-lg font-medium tracking-[-0.01em]">{shownAs}</p>
                             </div>
                         </div>

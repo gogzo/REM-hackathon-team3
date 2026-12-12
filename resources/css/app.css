@@ -218,7 +218,7 @@
         @apply inline-flex min-h-11 items-center gap-1.5 font-medium text-ink underline decoration-line-2 underline-offset-4 transition-opacity hover:decoration-ink active:opacity-60;
     }
     .label-caps {
-        @apply text-[13px] leading-[1.4] font-semibold text-ink-3 lg:text-sm;
+        @apply text-sm leading-[1.4] font-semibold text-ink-3;
     }
     .input {
         @apply block min-h-12 w-full border border-line-2 bg-surface px-3.5 text-base text-ink transition-colors placeholder:text-ink-3 focus:border-ink focus:shadow-[inset_0_-2px_0_var(--accent)] focus:outline-none aria-[invalid=true]:border-warn;
@@ -240,7 +240,7 @@
 
     /* Data-kind tags: the text says it, the line shape repeats it. */
     .tag {
-        @apply inline-flex h-6 items-center gap-1.5 border border-line-2 px-1.5 text-xs font-semibold whitespace-nowrap text-ink-2;
+        @apply inline-flex h-7 items-center gap-1.5 border border-line-2 px-2 text-sm font-semibold whitespace-nowrap text-ink-2;
     }
     .tag::before {
         content: '';
@@ -455,7 +455,7 @@
         white-space: nowrap;
     }
     .fp__lbl .n {
-        font-size: 13px;
+        font-size: 14px;
         font-weight: 700;
         line-height: 1.25;
     }
@@ -467,7 +467,7 @@
         font-variant-numeric: tabular-nums;
     }
     .fp__lbl .e {
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
         color: var(--ink-2);
@@ -607,7 +607,7 @@
 
     /* Square switch: hollow knob = off, filled track = on. */
     .switch {
-        @apply inline-flex min-h-11 cursor-pointer items-center gap-2 pl-2 text-[13px] font-semibold text-ink-3;
+        @apply inline-flex min-h-11 cursor-pointer items-center gap-2 pl-2 text-sm font-semibold text-ink-3;
     }
     .switch .track {
         position: relative;

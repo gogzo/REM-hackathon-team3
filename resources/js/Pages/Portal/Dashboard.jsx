@@ -1,7 +1,6 @@
 import { ArrowRightIcon, ChartPieSliceIcon, LockSimpleIcon } from '@phosphor-icons/react';
 import { Link } from '@inertiajs/react';
 import EmptyState from '@/Components/EmptyState';
-import FigureTag from '@/Components/FigureTag';
 import FloorPlan from '@/Components/FloorPlan';
 import useT from '@/hooks/useT';
 import PortalLayout from '@/Layouts/PortalLayout';
@@ -55,7 +54,6 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                     {formatNumber(plan.capital, locale)}
                                     <span className="ml-[0.12em] font-bold text-ink-2">€</span>
                                 </p>
-                                <p className="mt-2 text-sm text-ink-2">{t('dashboard.capital_note')}</p>
                                 {capital && capital !== plan.capital && (
                                     <p className="mt-3 border-l-4 border-accent bg-surface-2 px-3 py-2 text-sm text-ink">
                                         {t('plan.capital_changed', { from: formatEur(plan.capital, locale), to: formatEur(capital, locale) })}{' '}
@@ -66,9 +64,7 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                 )}
                                 <div className="mt-6 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 border-y border-line py-4">
                                     <span className="figure row-span-2 text-[28px]">{formatPct(plan.weighted_return)}</span>
-                                    <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
-                                        {t('dashboard.avg_return')} <FigureTag type="simulated" />
-                                    </span>
+                                    <span className="text-base font-semibold">{t('dashboard.avg_return')}</span>
                                     <span className="text-sm leading-snug text-ink-2">{t('dashboard.avg_return_note')}</span>
                                 </div>
                             </section>
@@ -87,7 +83,7 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                 </Link>
                                 <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
                                     {rooms.map((r) => (
-                                        <li key={r.id} className="inline-flex items-center gap-2 text-[13px] text-ink-2">
+                                        <li key={r.id} className="inline-flex items-center gap-2 text-sm text-ink-2">
                                             <span className={`swatch ${r.pattern}`} aria-hidden="true" />
                                             {r.label} <span className="tabular-nums">{r.percent}%</span>
                                         </li>
@@ -115,7 +111,7 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                                     <span className="min-w-0 flex-1">
                                                         <span className="block font-bold text-ink [overflow-wrap:anywhere]">{p.name}</span>
                                                         {p.locked && (
-                                                            <span className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-ink-2">
+                                                            <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-ink-2">
                                                                 <LockSimpleIcon className="text-accent" aria-hidden="true" /> {t('dashboard.locked')}
                                                             </span>
                                                         )}
@@ -158,7 +154,7 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                     return (
                                         <li
                                             key={s}
-                                            className={`border-t-2 pt-2.5 text-[13px] leading-snug ${
+                                            className={`border-t-2 pt-2.5 text-sm leading-snug ${
                                                 st === 'done' ? 'border-ink text-ink' : st === 'now' ? 'border-accent font-medium text-ink' : 'border-dashed border-line-2 text-ink-3'
                                             }`}
                                         >
@@ -183,10 +179,7 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                             <Row label={t('dashboard.active_projects')}>{stats.active}</Row>
                             <Row label={t('dashboard.completed_projects')}>{stats.completed}</Row>
                             <Row label={t('dashboard.categories')}>{plan?.allocations.length ?? 0}</Row>
-                            <Row label={t('dashboard.demo_profit')}>
-                                {formatEur(stats.demo_profit, locale)}
-                                <FigureTag type="simulated" />
-                            </Row>
+                            <Row label={t('dashboard.demo_profit')}>{formatEur(stats.demo_profit, locale)}</Row>
                         </dl>
                     </section>
 
@@ -206,7 +199,7 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                 {updates.map((u) => (
                                     <li key={u.id} className="border-t border-line last:border-b">
                                         <Link href={`/portal/projects/${u.project.id}`} className="grid min-h-12 grid-cols-[60px_1fr] gap-3 py-3 hover:bg-surface-2/60">
-                                            <time dateTime={u.published_at} className="mono pt-0.5 text-xs text-ink-3 uppercase">
+                                            <time dateTime={u.published_at} className="mono pt-0.5 text-sm text-ink-3 uppercase">
                                                 {formatDayMonth(u.published_at, locale)}
                                             </time>
                                             <span>

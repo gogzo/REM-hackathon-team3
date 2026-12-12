@@ -30,10 +30,10 @@ export default function InvestorsIndex({ investors, filters }) {
             align: 'right',
             render: (i) => (
                 <div className="flex justify-end gap-2">
-                    <Link href={`/admin/investors/${i.id}/edit`} className="btn-secondary min-h-9 px-3 text-xs">
+                    <Link href={`/admin/investors/${i.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">
                         {t('common.edit')}
                     </Link>
-                    <button type="button" onClick={() => setToggling(i)} className="btn-secondary min-h-9 px-3 text-xs">
+                    <button type="button" onClick={() => setToggling(i)} className="btn-secondary min-h-9 px-3 text-sm">
                         {i.is_active ? t('admin.investors.disable') : t('admin.investors.enable')}
                     </button>
                 </div>

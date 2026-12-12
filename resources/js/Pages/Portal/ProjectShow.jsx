@@ -67,7 +67,7 @@ export default function ProjectShow({ project, mine }) {
                     <ProjectImage project={project} className="aspect-[16/10] border border-line" eager />
                     <figure className="border border-line bg-surface">
                         <Elevation project={project} label={`${t('projects.drawing')}: ${project.progress}%`} className="aspect-[16/10] [&>svg]:size-full" />
-                        <figcaption className="flex justify-between gap-3 border-t border-line px-3 py-2 text-[13px] text-ink-3">
+                        <figcaption className="flex justify-between gap-3 border-t border-line px-3 py-2 text-sm text-ink-3">
                             <span>{t('projects.drawing')}</span>
                             <span className="mono">{project.progress}%</span>
                         </figcaption>
@@ -82,18 +82,18 @@ export default function ProjectShow({ project, mine }) {
                         </h2>
                         <dl>
                             <Row label={t('projects.invested')}>{formatEur(project.invested, locale)}</Row>
-                            <Row label={t('projects.target_value')} tag="target">
+                            <Row label={t('projects.target_value')}>
                                 <span className="k-target">{formatEur(project.target_value, locale)}</span>
                             </Row>
-                            <Row label={t('projects.target_return')} tag="target">
+                            <Row label={t('projects.target_return')}>
                                 <span className="k-target">{formatPct(project.target_return)}</span>
                             </Row>
                             {completed && (
                                 <>
-                                    <Row label={t('projects.realized_value')} tag="actual">
+                                    <Row label={t('projects.realized_value')}>
                                         <span className="k-actual">{formatEur(project.realized_value, locale)}</span>
                                     </Row>
-                                    <Row label={t('projects.actual_return')} tag="actual" className={project.actual_return > 0 ? 'text-pos' : ''}>
+                                    <Row label={t('projects.actual_return')} className={project.actual_return > 0 ? 'text-pos' : ''}>
                                         <span className="k-actual">{formatPct(project.actual_return)}</span>
                                     </Row>
                                     <Row label={t('projects.completed_at')}>{formatDate(project.completed_at, locale)}</Row>
@@ -122,7 +122,7 @@ export default function ProjectShow({ project, mine }) {
                             <ol>
                                 {project.updates.map((u) => (
                                     <li key={u.id} className="grid grid-cols-[60px_1fr] gap-3 border-t border-line py-3 last:border-b">
-                                        <time dateTime={u.published_at} className="mono pt-0.5 text-xs text-ink-3 uppercase">
+                                        <time dateTime={u.published_at} className="mono pt-0.5 text-sm text-ink-3 uppercase">
                                             {formatDayMonth(u.published_at, locale)}
                                         </time>
                                         <div>

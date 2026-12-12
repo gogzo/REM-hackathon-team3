@@ -14,7 +14,7 @@ export default function ProjectCard({ project }) {
 
     return (
         <article className="group relative flex flex-col">
-            <ProjectImage project={project} className="aspect-[16/10] border border-line" />
+            <ProjectImage project={project} className="aspect-[16/10] border border-line" credit={false} />
             <p className="mt-2 flex items-center gap-2 text-sm text-ink-2">
                 <span className={`swatch ${patternFor(project.category)}`} aria-hidden="true" />
                 {pick(project.category, 'short')}
@@ -32,15 +32,15 @@ export default function ProjectCard({ project }) {
 
             <dl className="mt-3 grid grid-cols-3 gap-3">
                 <div>
-                    <dt className="min-h-[2.6em] text-[13px] leading-tight text-ink-3">{t('projects.invested')}</dt>
+                    <dt className="min-h-[2.6em] text-sm leading-tight text-ink-3">{t('projects.invested')}</dt>
                     <dd className="mt-1 text-base font-medium tabular-nums">{formatEur(project.invested, locale)}</dd>
                 </div>
                 <div>
-                    <dt className="min-h-[2.6em] text-[13px] leading-tight text-ink-3">{completed ? t('projects.realized_value') : t('projects.target_value')}</dt>
+                    <dt className="min-h-[2.6em] text-sm leading-tight text-ink-3">{completed ? t('projects.realized_value') : t('projects.target_value')}</dt>
                     <dd className="mt-1 text-base font-medium tabular-nums">{formatEur(completed ? project.realized_value : project.target_value, locale)}</dd>
                 </div>
                 <div>
-                    <dt className="min-h-[2.6em] text-[13px] leading-tight text-ink-3">{completed ? t('projects.actual_return') : t('projects.target_return')}</dt>
+                    <dt className="min-h-[2.6em] text-sm leading-tight text-ink-3">{completed ? t('projects.actual_return') : t('projects.target_return')}</dt>
                     <dd className={`mt-1 text-base font-medium tabular-nums ${completed && ret > 0 ? 'text-pos' : 'text-ink'}`}>
                         <span className={completed ? 'k-actual' : 'k-target'}>{formatPct(ret)}</span>
                         <span className="sr-only"> ({t(completed ? 'figure.actual' : 'figure.target')})</span>

@@ -30,7 +30,7 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                 <p className={`leading-snug font-medium [overflow-wrap:anywhere] ${selected ? 'text-ink' : 'text-ink-2'}`}>{name}</p>
                 <div className="flex items-center justify-between gap-3">
                     <p className="text-sm text-ink-2">
-                        <span className="mono text-[13px]">{formatPct(category.historical_return)}</span> {t('plan.historical_avg')}
+                        <span className="mono text-sm">{formatPct(category.historical_return)}</span> {t('plan.historical_avg')}
                     </p>
                     <label className="switch -my-1 shrink-0">
                         <span className="hidden min-[340px]:inline">{t('plan.in_plan')}</span>
@@ -62,7 +62,7 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                             />
                             <span className="figure text-[30px] leading-none text-ink">%</span>
                         </span>
-                        <span className="mono text-[13px] text-ink-2" aria-live="polite">
+                        <span className="mono text-sm text-ink-2" aria-live="polite">
                             {formatEur(amount, locale)}
                         </span>
                     </div>
@@ -94,7 +94,7 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                         </button>
                     </div>
                     {pinned && (
-                        <p className="mt-2 flex items-start gap-1.5 text-[13px] text-ink-2 lg:text-sm">
+                        <p className="mt-2 flex items-start gap-1.5 text-sm text-ink-2 lg:text-sm">
                             <LockSimpleIcon className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
                             {t('plan.category_locked', { amount: formatEur(lockedAmount, locale), percent: minPercent })}
                         </p>

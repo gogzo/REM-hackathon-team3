@@ -12,7 +12,7 @@ export default function FormField({ label, error, hint, children, className = ''
             </label>
             {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
             {hint && (
-                <p id={`${id}-hint`} className="mt-1 text-xs text-ink-2">
+                <p id={`${id}-hint`} className="mt-1 text-sm text-ink-2">
                     {hint}
                 </p>
             )}

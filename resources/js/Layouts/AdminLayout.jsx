@@ -46,7 +46,7 @@ export default function AdminLayout({ title, actions, children }) {
                 <span className="px-2">
                     <Brand />
                 </span>
-                <p className="mt-2 px-2 text-[13px] text-ink-3">{t('admin.area')}</p>
+                <p className="mt-2 px-2 text-sm text-ink-3">{t('admin.area')}</p>
                 <nav aria-label={t('nav.main')} className="mt-8 grid flex-1 content-start gap-0.5">
                     {links}
                 </nav>

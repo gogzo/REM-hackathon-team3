@@ -17,7 +17,7 @@ export default function PlansIndex({ plans, filters }) {
             render: (p) => (
                 <Link href={`/admin/plans/${p.id}`} className="font-medium text-ink underline-offset-4 hover:underline">
                     {p.investor.name}
-                    <span className="block text-xs font-normal text-ink-2">{p.investor.email}</span>
+                    <span className="block text-sm font-normal text-ink-2">{p.investor.email}</span>
                 </Link>
             ),
         },

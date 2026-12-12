@@ -2,8 +2,6 @@ import { ArrowCounterClockwiseIcon, EqualsIcon, PencilSimpleLineIcon, ShieldChec
 import { useEffect, useRef, useState } from 'react';
 import AllocationCard from '@/Components/AllocationCard';
 import CapitalDisplay from '@/Components/CapitalDisplay';
-import Disclaimer from '@/Components/Disclaimer';
-import FigureTag from '@/Components/FigureTag';
 import FloorPlan from '@/Components/FloorPlan';
 import PlanDock from '@/Components/PlanDock';
 import PlanSteps from '@/Components/PlanSteps';
@@ -138,7 +136,7 @@ export default function Investments({ capital, categories, projects, plan }) {
                         />
                     </div>
                     {onProjects && (
-                        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2 lg:text-sm" aria-hidden="true">
+                        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2 lg:text-sm" aria-hidden="true">
                             <span className="inline-flex items-center gap-1.5">
                                 <span className="inline-block size-3.5 border border-dashed border-ink" /> {t('plan.legend_planned')}
                             </span>
@@ -160,9 +158,7 @@ export default function Investments({ capital, categories, projects, plan }) {
                     )}
 
                     <p className="mt-4 flex items-baseline justify-between gap-3 text-sm text-ink-2">
-                        <span className="flex flex-wrap items-center gap-2">
-                            {t('plan.weighted_return')} <FigureTag type="simulated" />
-                        </span>
+                        <span>{t('plan.weighted_return')}</span>
                         <span className="figure text-lg text-ink">{calc.totalPercent ? formatPct(calc.weightedReturn) : '-'}</span>
                     </p>
 
@@ -192,7 +188,6 @@ export default function Investments({ capital, categories, projects, plan }) {
                         onShowLast={showLast}
                         miniHidden={planInView}
                     />
-                    <p className="mt-3 hidden text-[13px] text-ink-3 lg:block lg:text-sm">{t('plan.not_an_order')}</p>
                 </div>
 
                 <section aria-labelledby="step-h" className="mt-10 lg:mt-0">
@@ -259,8 +254,6 @@ export default function Investments({ capital, categories, projects, plan }) {
                             ))}
                         </ul>
                     )}
-                    <Disclaimer className="mt-4" />
-                    <p className="mt-1 text-[13px] text-ink-3 lg:hidden">{t('plan.not_an_order')}</p>
                 </section>
             </div>
 

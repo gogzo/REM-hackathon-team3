@@ -19,7 +19,7 @@ export default function ProjectsIndex({ projects, filters }) {
             render: (p) => (
                 <Link href={`/admin/projects/${p.id}/edit`} className="font-medium underline-offset-4 hover:underline">
                     {p.name}
-                    <span className="block text-xs font-normal text-ink-2">{pick(p, 'location')}</span>
+                    <span className="block text-sm font-normal text-ink-2">{pick(p, 'location')}</span>
                 </Link>
             ),
         },
@@ -34,7 +34,7 @@ export default function ProjectsIndex({ projects, filters }) {
             align: 'right',
             render: (p) => (
                 <div className="flex justify-end gap-2">
-                    <Link href={`/admin/projects/${p.id}/edit`} className="btn-secondary min-h-9 px-3 text-xs">{t('common.edit')}</Link>
+                    <Link href={`/admin/projects/${p.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">{t('common.edit')}</Link>
                     <DeleteButton url={`/admin/projects/${p.id}`} name={p.name} />
                 </div>
             ),

@@ -24,7 +24,7 @@ export default function DataTable({ columns, rows, caption, empty }) {
                         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
                             {fields.map((c) => (
                                 <div key={c.key} className={c.wide ? 'col-span-2' : ''}>
-                                    <dt className="text-xs text-ink-2">{c.label}</dt>
+                                    <dt className="text-sm text-ink-2">{c.label}</dt>
                                     <dd className="mt-0.5 break-words text-ink">{cell(c, row)}</dd>
                                 </div>
                             ))}
@@ -39,7 +39,7 @@ export default function DataTable({ columns, rows, caption, empty }) {
                 <table className="w-full min-w-[640px] text-sm">
                     {caption && <caption className="sr-only">{caption}</caption>}
                     <thead>
-                        <tr className="border-b border-line bg-surface-2 text-left text-xs text-ink-2">
+                        <tr className="border-b border-line bg-surface-2 text-left text-sm text-ink-2">
                             {columns.map((c) => (
                                 <th key={c.key} scope="col" className={`px-4 py-3 font-medium ${c.align === 'right' ? 'text-right' : ''}`}>
                                     {c.label}

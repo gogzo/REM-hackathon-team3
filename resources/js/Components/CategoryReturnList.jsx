@@ -11,6 +11,17 @@ export default function CategoryReturnList({ categories, selectedIds }) {
     const max = Math.max(...categories.map((c) => c.historical_return), 1);
 
     return (
+        <>
+        {selectedIds && (
+            <p className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2" aria-hidden="true">
+                <span className="inline-flex items-center gap-2">
+                    <span className="inline-block h-3 w-5 bg-ink" /> {t('analytics.legend_selected')}
+                </span>
+                <span className="inline-flex items-center gap-2">
+                    <span className="inline-block h-3 w-5 border-2 border-ink" /> {t('analytics.legend_other')}
+                </span>
+            </p>
+        )}
         <ul className="grid gap-4">
             {categories.map((c) => {
                 const inPlan = !selectedIds || selectedIds.has(c.id);
@@ -27,10 +38,11 @@ export default function CategoryReturnList({ categories, selectedIds }) {
                                 style={{ width: `${(c.historical_return / max) * 100}%` }}
                             />
                         </span>
-                        {selectedIds && <span className="col-span-2 -mt-0.5 text-[13px] text-ink-3">{inPlan ? t('analytics.legend_selected') : t('analytics.legend_other')}</span>}
+                        {selectedIds && <span className="sr-only">{inPlan ? t('analytics.legend_selected') : t('analytics.legend_other')}</span>}
                     </li>
                 );
             })}
         </ul>
+        </>
     );
 }

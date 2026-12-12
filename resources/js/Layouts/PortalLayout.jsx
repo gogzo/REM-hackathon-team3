@@ -10,7 +10,7 @@ export { PORTAL_NAV } from '@/Layouts/PortalShell';
  * which stays mounted between pages. `back` = optional link rendered above the title (detail pages).
  */
 export default function PortalLayout({ title, back, children }) {
-    const { props } = usePage();
+    const { url, props } = usePage();
     const { t } = useT();
     const user = props.auth?.user;
 
@@ -19,9 +19,11 @@ export default function PortalLayout({ title, back, children }) {
             <Head title={title} />
             {back}
             <div className="pb-5">
-                {user?.first_name && !back && <p className="text-sm text-ink-3">{t('portal.welcome', { name: user.first_name })}</p>}
-                <h1 className="mt-0.5 type-h1 text-balance">{title}</h1>
-                <DemoBadge className="mt-4 inline-flex" />
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <DemoBadge compact />
+                    {user?.first_name && url.split('?')[0] === '/portal' && <p className="text-base text-ink-2">{t('portal.welcome', { name: user.first_name })}</p>}
+                </div>
+                <h1 className="mt-2 type-h1 text-balance">{title}</h1>
             </div>
             {children}
             <Credit className="mt-14" />

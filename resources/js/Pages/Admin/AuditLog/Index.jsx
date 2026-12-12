@@ -13,7 +13,7 @@ export default function AuditLogIndex({ logs, filters, users, actions }) {
     const columns = [
         { key: 'time', label: t('admin.audit.time'), className: 'whitespace-nowrap', render: (l) => time(l.created_at) },
         { key: 'user', label: t('admin.audit.user'), render: (l) => l.user?.name ?? '—' },
-        { key: 'action', label: t('admin.audit.action'), render: (l) => <code className="rounded bg-surface-2 px-1.5 py-0.5 text-xs">{l.action}</code> },
+        { key: 'action', label: t('admin.audit.action'), render: (l) => <code className="rounded bg-surface-2 px-1.5 py-0.5 text-sm">{l.action}</code> },
         { key: 'subject', label: t('admin.audit.subject'), render: (l) => l.subject ?? '—' },
         {
             key: 'changes', wide: true,
@@ -22,7 +22,7 @@ export default function AuditLogIndex({ logs, filters, users, actions }) {
                 l.changes ? (
                     <details>
                         <summary className="cursor-pointer text-accent-ink">{t('admin.audit.show')}</summary>
-                        <pre className="mt-2 max-w-md overflow-x-auto bg-surface-2 p-2 text-xs">{JSON.stringify(l.changes, null, 2)}</pre>
+                        <pre className="mt-2 max-w-md overflow-x-auto bg-surface-2 p-2 text-sm">{JSON.stringify(l.changes, null, 2)}</pre>
                     </details>
                 ) : (
                     '—'

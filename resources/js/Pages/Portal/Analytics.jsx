@@ -4,7 +4,6 @@ import AllocationBreakdown from '@/Components/AllocationBreakdown';
 import CategoryBars from '@/Components/CategoryBars';
 import DemoInsights from '@/Components/DemoInsights';
 import Disclaimer from '@/Components/Disclaimer';
-import FigureTag from '@/Components/FigureTag';
 import useT from '@/hooks/useT';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { formatPct } from '@/lib/format';
@@ -28,10 +27,7 @@ export default function Analytics({ plan, categories }) {
                         {plan ? (
                             <>
                                 <p className="figure mt-1 text-[40px] leading-none font-extrabold lg:text-[44px]">{formatPct(plan.weighted_return)}</p>
-                                <p className="mt-3 flex flex-wrap gap-2">
-                                    <FigureTag type="historical" /> <FigureTag type="simulated" />
-                                </p>
-                                <p className="mt-3 max-w-[52ch] text-sm text-ink-2">{t('analytics.weighted_note')}</p>
+                                <p className="mt-3 max-w-[52ch] text-base text-ink-2">{t('analytics.weighted_note')}</p>
 
                                 <h3 className="mt-8 label-caps">{t('analytics.contribution_title')}</h3>
                                 <div role="img" aria-label={contributions.map((c) => `${c.name} ${formatPct(c.value, { signed: false })}`).join(', ')} className="mt-2 flex h-10 gap-[2px] border-2 border-ink bg-surface p-[2px]">
@@ -41,7 +37,7 @@ export default function Analytics({ plan, categories }) {
                                 </div>
                                 <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
                                     {contributions.map((c) => (
-                                        <li key={c.id} className="inline-flex items-center gap-2 text-[13px] text-ink-2">
+                                        <li key={c.id} className="inline-flex items-center gap-2 text-sm text-ink-2">
                                             <span className={`swatch ${c.pattern}`} aria-hidden="true" />
                                             {c.name} <span className="tabular-nums">{formatPct(c.value, { signed: false })}</span>
                                         </li>
@@ -59,12 +55,9 @@ export default function Analytics({ plan, categories }) {
                     </section>
 
                     <section aria-labelledby="bycat-h">
-                        <div className="mb-4 flex items-baseline justify-between gap-3">
-                            <h2 id="bycat-h" className="type-h3">
-                                {t('analytics.historical_by_category')}
-                            </h2>
-                            <FigureTag type="historical" />
-                        </div>
+                        <h2 id="bycat-h" className="mb-4 type-h3">
+                            {t('analytics.historical_by_category')}
+                        </h2>
                         <CategoryBars categories={categories} selectedIds={selected} />
                         <Disclaimer className="mt-4" />
                     </section>
@@ -89,26 +82,17 @@ export default function Analytics({ plan, categories }) {
                         </section>
                     )}
 
-                    <section aria-labelledby="legend-h">
-                        <h2 id="legend-h" className="mb-3 type-h3">
-                            {t('analytics.legend_title')}
-                        </h2>
-                        <ul className="grid gap-2.5">
-                            {KINDS.map((k) => (
-                                <li key={k} className="grid grid-cols-[112px_1fr] items-center gap-3 text-sm text-ink-2">
-                                    <FigureTag type={k} className="justify-self-start" />
-                                    <span>{t(`figure.${k}.hint`)}</span>
-                                </li>
-                            ))}
-                        </ul>
-                    </section>
-
                     <details className="group border-y border-line">
                         <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between py-3 text-lg font-medium [&::-webkit-details-marker]:hidden">
                             {t('analytics.methodology')}
                             <CaretDownIcon className="transition-transform group-open:rotate-180" aria-hidden="true" />
                         </summary>
-                        <div className="grid gap-2 pb-4 text-sm leading-relaxed text-ink-2">
+                        <div className="grid gap-2 pb-4 text-base leading-relaxed text-ink-2">
+                            {KINDS.map((k) => (
+                                <p key={k}>
+                                    <b className="font-semibold text-ink">{t(`figure.${k}`)}:</b> {t(`figure.${k}.hint`)}
+                                </p>
+                            ))}
                             <p>{t('analytics.method.amounts')}</p>
                             <p>{t('analytics.method.weighted')}</p>
                             <p>{t('analytics.method.labels')}</p>

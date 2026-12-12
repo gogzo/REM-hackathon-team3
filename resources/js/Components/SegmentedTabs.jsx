@@ -15,7 +15,7 @@ export default function SegmentedTabs({ tabs, label }) {
                     }`}
                 >
                     {tab.label}
-                    {tab.count !== undefined && <span className="mono text-xs opacity-80">{tab.count}</span>}
+                    {tab.count !== undefined && <span className="mono text-sm opacity-80">{tab.count}</span>}
                 </Link>
             ))}
         </nav>
