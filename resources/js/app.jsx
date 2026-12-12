@@ -2,6 +2,7 @@ import '../css/app.css';
 import { createInertiaApp } from '@inertiajs/react';
 import { IconContext } from '@phosphor-icons/react';
 import { createRoot } from 'react-dom/client';
+import PortalShell from '@/Layouts/PortalShell';
 
 const pages = import.meta.glob('./Pages/**/*.jsx');
 
@@ -22,5 +23,7 @@ createInertiaApp({
             </IconContext.Provider>,
         );
     },
+    // The portal's frame stays mounted between its pages, so the navigation can animate from tab to tab.
+    layout: (name) => (name.startsWith('Portal/') ? PortalShell : undefined),
     progress: { color: '#C8102E' },
 });

@@ -646,6 +646,53 @@
         outline-offset: 2px;
     }
 
+    /* ---------- Page change: the new page slides in from the side the navigation went ---------- */
+    .page[data-enter='right'] {
+        animation: page-in-right 280ms var(--ease-out) both;
+    }
+    .page[data-enter='left'] {
+        animation: page-in-left 280ms var(--ease-out) both;
+    }
+    @keyframes page-in-right {
+        from {
+            opacity: 0;
+            transform: translateX(28px);
+        }
+    }
+    @keyframes page-in-left {
+        from {
+            opacity: 0;
+            transform: translateX(-28px);
+        }
+    }
+
+    /* Desktop sidebar: one marker (porcelain background + red edge) slides between the items. */
+    .nav-marker {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        background: var(--surface-2);
+        border-left: 3px solid var(--accent);
+        transition:
+            transform 320ms var(--ease-out),
+            height 320ms var(--ease-out);
+        pointer-events: none;
+    }
+
+    /* The icon landing in the pocket gives a small settle. */
+    .tab-icon-on {
+        animation: tab-settle 380ms var(--ease-out);
+    }
+    @keyframes tab-settle {
+        0% {
+            transform: translateY(6px) scale(0.86);
+        }
+        60% {
+            transform: translateY(-3px) scale(1.06);
+        }
+    }
+
     /* ---------- Phone tab bar: porcelain bar, the active tab in a white pocket ---------- */
     .tabbar {
         padding-bottom: env(safe-area-inset-bottom);

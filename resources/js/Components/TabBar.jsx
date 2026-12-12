@@ -30,13 +30,13 @@ const ease = (t) => 1 - (1 - t) ** 3;
 
 /**
  * Phone navigation. The active tab sits in a pocket cut into the bar, so it reads as part of the page
- * above it (the line grammar: one continuous drawn line).
+ * above it (the line grammar: one continuous drawn line). The bar lives in the persistent PortalShell:
+ * `activeIndex` moves on the tap (the pocket slides at once), `currentIndex` is the page actually shown.
  */
-export default function TabBar({ items, isActive, label, t }) {
+export default function TabBar({ items, activeIndex, currentIndex = activeIndex, label, t }) {
     const navRef = useRef(null);
     const listRef = useRef(null);
     const [geo, setGeo] = useState(null); // { width, cx, pocket }
-    const activeIndex = items.findIndex(isActive);
 
     useLayoutEffect(() => {
         const nav = navRef.current;
@@ -61,7 +61,7 @@ export default function TabBar({ items, isActive, label, t }) {
             if (still) return setGeo(to);
             const start = performance.now();
             const step = (now) => {
-                const k = ease(Math.min(1, (now - start) / 340));
+                const k = ease(Math.min(1, (now - start) / 380));
                 setGeo({ ...to, cx: from + (to.cx - from) * k });
                 if (k < 1) frame = requestAnimationFrame(step);
             };
@@ -100,10 +100,14 @@ export default function TabBar({ items, isActive, label, t }) {
                         <li key={item.href}>
                             <Link
                                 href={item.href}
-                                aria-current={active ? 'page' : undefined}
-                                className={`flex h-full flex-col items-center justify-center gap-0.5 pb-1 text-xs transition-colors ${active ? 'font-bold text-ink' : 'font-medium text-ink-3 active:text-ink'}`}
+                                aria-current={i === currentIndex ? 'page' : undefined}
+                                className={`flex h-full flex-col items-center justify-center gap-0.5 pb-1 text-xs transition-colors duration-200 ${active ? 'font-bold text-ink' : 'font-medium text-ink-3 active:text-ink'}`}
                             >
-                                <item.icon className={`text-2xl ${active ? 'text-accent' : ''}`} weight={active ? 'fill' : undefined} aria-hidden="true" />
+                                <item.icon
+                                    className={`text-2xl transition-[color,transform] duration-300 ease-out ${active ? 'tab-icon-on -translate-y-0.5 text-accent' : ''}`}
+                                    weight={active ? 'fill' : undefined}
+                                    aria-hidden="true"
+                                />
                                 {t(item.key)}
                             </Link>
                         </li>
