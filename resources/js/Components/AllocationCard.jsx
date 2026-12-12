@@ -12,7 +12,7 @@ export default function AllocationCard({ category, selected, percent = 0, amount
 
     return (
         <div className={`rounded-2xl border bg-white transition-colors ${selected ? 'border-navy-900' : 'border-ivory-200'}`}>
-            <label htmlFor={`${id}-check`} className="flex min-h-16 cursor-pointer items-center gap-4 p-4">
+            <label className="flex min-h-16 cursor-pointer items-center gap-4 p-4">
                 <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${selected ? 'bg-navy-900 text-champagne-400' : 'bg-ivory-100 text-navy-800'}`}>
                     <CategoryIcon name={category.icon} />
                 </span>
@@ -24,7 +24,7 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                         <FigureTag type="historical" />
                     </span>
                 </span>
-                <input id={`${id}-check`} type="checkbox" checked={selected} onChange={onToggle} className="size-5 shrink-0 accent-navy-900" />
+                <input type="checkbox" checked={selected} onChange={onToggle} className="size-5 shrink-0 accent-navy-900" />
             </label>
 
             {selected && (

@@ -23,10 +23,17 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')->name('logout');
 
+// Investor portal. Every query is scoped to auth()->user(); no route takes a user or plan id.
 Route::middleware(['auth', 'role:investor'])->prefix('portal')->name('portal.')->group(function () {
-    Route::get('/', fn () => Inertia::render('Portal/Dashboard'))->name('dashboard');
+    Route::get('/', Portal\DashboardController::class)->name('dashboard');
     Route::get('/plan', [Portal\PlanController::class, 'edit'])->name('plan.edit');
     Route::put('/plan', [Portal\PlanController::class, 'update'])->name('plan.update');
+    Route::get('/projects', [Portal\ProjectController::class, 'index'])->name('projects.index');
+    Route::get('/projects/{project}', [Portal\ProjectController::class, 'show'])->name('projects.show');
+    Route::get('/analytics', Portal\AnalyticsController::class)->name('analytics');
+    Route::get('/profile', [Portal\ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [Portal\ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [Portal\ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {

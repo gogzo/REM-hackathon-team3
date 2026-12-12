@@ -47,6 +47,14 @@ class Project extends Model
         $query->where('status', $status);
     }
 
+    /** "Demo profit": Σ(realized value − invested) over completed projects. */
+    public static function demoProfit(): int
+    {
+        return (int) static::status(ProjectStatus::Completed)
+            ->get(['invested', 'actual_return'])
+            ->sum(fn (Project $p) => $p->realizedValue() - $p->invested);
+    }
+
     /** Realized value of a completed project: invested grown by the actual return. Null while active. */
     public function realizedValue(): ?int
     {

@@ -1,0 +1,33 @@
+import { useForm } from '@inertiajs/react';
+import Card from '@/Components/Card';
+import FormField from '@/Components/FormField';
+import useT from '@/hooks/useT';
+
+export default function PasswordForm() {
+    const { t } = useT();
+    const form = useForm({ current_password: '', password: '', password_confirmation: '' });
+
+    const submit = (e) => {
+        e.preventDefault();
+        form.put('/portal/profile/password', { preserveScroll: true, onSuccess: () => form.reset() });
+    };
+
+    const field = (name, label, autoComplete) => (
+        <FormField label={label} error={form.errors[name]}>
+            {(a) => <input {...a} type="password" autoComplete={autoComplete} className="input" value={form.data[name]} onChange={(e) => form.setData(name, e.target.value)} />}
+        </FormField>
+    );
+
+    return (
+        <Card title={t('profile.change_password')}>
+            <form onSubmit={submit} className="space-y-4" noValidate>
+                {field('current_password', t('profile.current_password'), 'current-password')}
+                {field('password', t('profile.new_password'), 'new-password')}
+                {field('password_confirmation', t('auth.confirm_password'), 'new-password')}
+                <button type="submit" disabled={form.processing} className="btn-secondary">
+                    {t('profile.change_password')}
+                </button>
+            </form>
+        </Card>
+    );
+}

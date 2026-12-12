@@ -33,7 +33,9 @@ export default function Investments({ categories, plan }) {
                             <PlanStatusChip plan={plan} />
                         </div>
                         <p className="mt-1 text-sm text-navy-600">{t('plan.subtitle')}</p>
-                        <CapitalInput value={draft.capital} onChange={draft.setCapital} error={form.errors.capital} />
+                        <div className="mt-5">
+                            <CapitalInput value={draft.capital} onChange={draft.setCapital} error={form.errors.capital} />
+                        </div>
                     </Card>
 
                     {sent && (

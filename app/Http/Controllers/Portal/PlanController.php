@@ -61,6 +61,7 @@ class PlanController extends Controller
             ]);
         });
 
-        return to_route('portal.plan.edit')->with('success', 'plan.sent');
+        // The page shows its own confirmation banner, so no toast here.
+        return to_route('portal.plan.edit');
     }
 }
