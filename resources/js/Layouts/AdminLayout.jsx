@@ -80,7 +80,7 @@ export default function AdminLayout({ title, actions, children }) {
                         <h1 className="type-h2 text-ink">{title}</h1>
                         <div className="flex flex-wrap items-center gap-3">
                             {actions}
-                            <DemoBadge />
+                            <DemoBadge compact />
                         </div>
                     </div>
                     {children}

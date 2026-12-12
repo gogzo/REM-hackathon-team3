@@ -137,6 +137,23 @@ class AdminTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'investor.disabled', 'auditable_id' => $investor->id]);
     }
 
+    public function test_audit_log_shows_readable_subjects(): void
+    {
+        $this->actingAs($this->admin)->post('/admin/investors', [
+            'name' => 'Нов Инвеститор', 'email' => 'new@rem.test', 'locale' => 'mk', 'password' => 'temporary-123', 'capital' => 75000,
+        ]);
+        $investor = User::where('email', 'new@rem.test')->first();
+
+        $this->actingAs($this->admin)->get('/admin/audit-log')->assertOk()->assertInertia(fn ($page) => $page
+            ->component('Admin/AuditLog/Index')
+            ->where('logs.data.0.action', 'investor.created')
+            ->where('logs.data.0.subject.label', 'Нов Инвеститор')
+            ->where('logs.data.0.subject.url', "/admin/investors/{$investor->id}/edit")
+            ->where('logs.data.0.changes.capital', 75000)
+            ->has('names.categories')
+            ->has('names.projects'));
+    }
+
     public function test_admin_accounts_cannot_be_edited_as_investors(): void
     {
         $this->actingAs($this->admin)->patch("/admin/investors/{$this->admin->id}/toggle")->assertNotFound();
