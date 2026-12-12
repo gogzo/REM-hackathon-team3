@@ -23,6 +23,10 @@ export const navIndex = (url) => {
     return PORTAL_NAV.findIndex((item) => (item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`)));
 };
 
+// Tab pages are fetched ahead, so a tap swaps the page at once. Flushed after every change (see below).
+export const TAB_CACHE = '1m';
+const prefetchTabs = () => PORTAL_NAV.forEach((item) => router.prefetch(item.href, { method: 'get' }, { cacheFor: TAB_CACHE }));
+
 const initials = (user) => (user?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || 'R';
 
 /**
@@ -44,7 +48,15 @@ export default function PortalShell({ children }) {
             const i = visit.method === 'get' ? navIndex(visit.url) : -1;
             setPending(i >= 0 && i !== navIndex(window.location.pathname) ? i : null);
         });
-        const offFinish = router.on('finish', () => setPending(null));
+        const offFinish = router.on('finish', (e) => {
+            setPending(null);
+            // After anything that changes data (plan sent, profile, language), the prefetched tabs are out of date.
+            const { visit } = e.detail;
+            if (visit.method !== 'get' && visit.completed) {
+                router.flushAll();
+                setTimeout(prefetchTabs, 300);
+            }
+        });
         return () => {
             offStart();
             offFinish();
@@ -82,6 +94,8 @@ export default function PortalShell({ children }) {
                                 <li key={item.href} data-nav className="relative">
                                     <Link
                                         href={item.href}
+                                        prefetch="mount"
+                                        cacheFor={TAB_CACHE}
                                         aria-current={i === current ? 'page' : undefined}
                                         className={`flex min-h-12 items-center gap-3.5 px-3 text-base transition-colors duration-200 ${active ? 'font-bold text-ink' : 'font-medium text-ink-3 hover:text-ink'}`}
                                     >
@@ -121,10 +135,8 @@ export default function PortalShell({ children }) {
                     </div>
                 </header>
 
-                {/* The page itself (PortalLayout renders <main>). Dimmed while the next tab is loading. */}
-                <div className={`transition-opacity duration-200 ${pending !== null ? 'opacity-55' : ''}`} aria-busy={pending !== null || undefined}>
-                    {children}
-                </div>
+                {/* The page itself (PortalLayout renders <main>). It swaps in place, like an app; only the navigation moves. */}
+                <div aria-busy={pending !== null || undefined}>{children}</div>
             </div>
 
             {/* Phone tab bar: the active tab sits in a pocket of the bar. */}

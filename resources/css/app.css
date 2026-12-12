@@ -646,26 +646,6 @@
         outline-offset: 2px;
     }
 
-    /* ---------- Page change: the new page slides in from the side the navigation went ---------- */
-    .page[data-enter='right'] {
-        animation: page-in-right 280ms var(--ease-out) both;
-    }
-    .page[data-enter='left'] {
-        animation: page-in-left 280ms var(--ease-out) both;
-    }
-    @keyframes page-in-right {
-        from {
-            opacity: 0;
-            transform: translateX(28px);
-        }
-    }
-    @keyframes page-in-left {
-        from {
-            opacity: 0;
-            transform: translateX(-28px);
-        }
-    }
-
     /* Desktop sidebar: one marker (porcelain background + red edge) slides between the items. */
     .nav-marker {
         position: absolute;

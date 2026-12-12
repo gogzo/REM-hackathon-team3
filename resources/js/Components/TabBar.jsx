@@ -36,7 +36,11 @@ const ease = (t) => 1 - (1 - t) ** 3;
 export default function TabBar({ items, activeIndex, currentIndex = activeIndex, label, t }) {
     const navRef = useRef(null);
     const listRef = useRef(null);
-    const [geo, setGeo] = useState(null); // { width, cx, pocket }
+    const fillRef = useRef(null);
+    const pocketRef = useRef(null);
+    const lineRef = useRef(null);
+    const posRef = useRef(lastCenter); // where the pocket is drawn right now (also mid-slide)
+    const [geo, setGeo] = useState(null); // { width, cx, pocket } at rest
 
     useLayoutEffect(() => {
         const nav = navRef.current;
@@ -52,33 +56,57 @@ export default function TabBar({ items, activeIndex, currentIndex = activeIndex,
             return { width: n.width, cx: b.left - n.left + b.width / 2, pocket: Math.min(b.width - 8, 84) };
         };
 
+        // The slide draws straight into the SVG (no React render per frame), so it stays smooth on slow phones.
+        const draw = (width, cx, pocket) => {
+            const line = edge(width, cx, pocket);
+            fillRef.current?.setAttribute('d', `${line} V${BAR} H0 Z`);
+            pocketRef.current?.setAttribute('d', `${line} V0 H0 Z`);
+            lineRef.current?.setAttribute('d', line);
+        };
+
         const place = (animate) => {
             const to = target();
             if (!to) return setGeo(null);
-            const from = lastCenter;
+            const from = posRef.current;
             lastCenter = to.cx;
-            const still = !animate || from === null || Math.abs(from - to.cx) < 1 || matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (still) return setGeo(to);
+            const still = !animate || from === null || Math.abs(from - to.cx) < 1 || !fillRef.current || matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (still) {
+                posRef.current = to.cx;
+                draw(to.width, to.cx, to.pocket); // in case a slide was cut short mid-way
+                return setGeo(to);
+            }
             const start = performance.now();
             const step = (now) => {
-                const k = ease(Math.min(1, (now - start) / 380));
-                setGeo({ ...to, cx: from + (to.cx - from) * k });
+                const k = ease(Math.min(1, (now - start) / 420));
+                posRef.current = from + (to.cx - from) * k;
+                draw(to.width, posRef.current, to.pocket);
                 if (k < 1) frame = requestAnimationFrame(step);
+                else setGeo(to);
             };
             frame = requestAnimationFrame(step);
         };
 
         place(true);
-        const ro = new ResizeObserver(() => {
-            cancelAnimationFrame(frame);
-            place(false);
+        placeRef.current = place;
+        return () => cancelAnimationFrame(frame); // a new tap takes over from where the pocket is now
+    }, [activeIndex]);
+
+    // Only a real change of width re-places the pocket. (ResizeObserver also reports once when it starts
+    // observing; reacting to that would cut every slide short, so the first report is ignored.)
+    const placeRef = useRef(null);
+    useLayoutEffect(() => {
+        const nav = navRef.current;
+        if (!nav) return undefined;
+        let width = nav.getBoundingClientRect().width;
+        const ro = new ResizeObserver(([entry]) => {
+            const w = entry.contentRect.width;
+            if (Math.abs(w - width) < 0.5) return;
+            width = w;
+            placeRef.current?.(false);
         });
         ro.observe(nav);
-        return () => {
-            cancelAnimationFrame(frame);
-            ro.disconnect();
-        };
-    }, [activeIndex]);
+        return () => ro.disconnect();
+    }, []);
 
     const line = geo ? edge(geo.width, geo.cx, geo.pocket) : null;
 
@@ -86,9 +114,9 @@ export default function TabBar({ items, activeIndex, currentIndex = activeIndex,
         <nav ref={navRef} aria-label={label} className="tabbar fixed inset-x-0 bottom-0 z-30 lg:hidden">
             {line ? (
                 <svg className="tabbar__bg" width={geo.width} height={BAR} viewBox={`0 0 ${geo.width} ${BAR}`} aria-hidden="true">
-                    <path className="tabbar__fill" d={`${line} V${BAR} H0 Z`} />
-                    <path className="tabbar__pocket" d={`${line} V0 H0 Z`} />
-                    <path className="tabbar__line" d={line} />
+                    <path ref={fillRef} className="tabbar__fill" d={`${line} V${BAR} H0 Z`} />
+                    <path ref={pocketRef} className="tabbar__pocket" d={`${line} V0 H0 Z`} />
+                    <path ref={lineRef} className="tabbar__line" d={line} />
                 </svg>
             ) : (
                 <span className="tabbar__plain" aria-hidden="true" />
@@ -100,6 +128,8 @@ export default function TabBar({ items, activeIndex, currentIndex = activeIndex,
                         <li key={item.href}>
                             <Link
                                 href={item.href}
+                                prefetch="mount"
+                                cacheFor="1m"
                                 aria-current={i === currentIndex ? 'page' : undefined}
                                 className={`flex h-full flex-col items-center justify-center gap-0.5 pb-1 text-xs transition-colors duration-200 ${active ? 'font-bold text-ink' : 'font-medium text-ink-3 active:text-ink'}`}
                             >
