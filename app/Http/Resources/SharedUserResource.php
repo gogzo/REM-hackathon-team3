@@ -19,7 +19,7 @@ class SharedUserResource extends JsonResource
             'name' => $this->name,
             'first_name' => str($this->name)->before(' ')->toString(),
             'email' => $this->email,
-            'role' => $this->role,
+            'role' => $this->role?->value,
             'locale' => $this->locale,
         ];
     }
