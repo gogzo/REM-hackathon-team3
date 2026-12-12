@@ -8,7 +8,7 @@ export default function DataTable({ columns, rows, caption, empty }) {
 
     // relative: keeps the sr-only labels inside the scroll box, so they cannot widen the page.
     return (
-        <div className="relative overflow-x-auto rounded-2xl border border-ivory-200 bg-white">
+        <div className="relative overflow-x-auto rounded-2xl border border-ivory-200 bg-white" tabIndex={0} role="region" aria-label={caption}>
             <table className="w-full min-w-[640px] text-sm">
                 {caption && <caption className="sr-only">{caption}</caption>}
                 <thead>

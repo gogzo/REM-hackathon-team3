@@ -49,7 +49,7 @@ export default function Analytics({ plan, categories }) {
 
                 {plan && (
                     <Card title={t('analytics.table_title')}>
-                        <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+                        <div className="-mx-5 overflow-x-auto px-5 sm:mx-0 sm:px-0" tabIndex={0} role="region" aria-label={t('analytics.table_title')}>
                             <table className="w-full min-w-[560px] text-sm">
                                 <thead>
                                     <tr className="border-b border-ivory-200 text-left text-xs text-navy-600">

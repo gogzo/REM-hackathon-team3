@@ -28,7 +28,7 @@ export default function ProjectCard({ project }) {
                     </span>
                     <FigureTag type={completed ? 'actual' : 'target'} />
                 </p>
-                <h3 className="mt-2 font-display text-2xl font-semibold text-navy-900">{project.name}</h3>
+                <h2 className="mt-2 font-display text-2xl font-semibold text-navy-900">{project.name}</h2>
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-navy-600">
                     <MapPin className="size-4" aria-hidden="true" />
                     {project.location}

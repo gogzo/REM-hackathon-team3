@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\QueuedResetPassword;
 use Tests\TestCase;
 
 class LoginTest extends TestCase
@@ -59,7 +59,7 @@ class LoginTest extends TestCase
         $unknown = $this->post('/forgot-password', ['email' => 'nobody@rem.test'])->assertSessionHas('status');
 
         $this->assertSame($known->getSession()->get('status'), $unknown->getSession()->get('status'));
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, QueuedResetPassword::class);
     }
 
     public function test_logout(): void

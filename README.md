@@ -1,59 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# REM INVEST — Private Investor Portal
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A private portal where REM's investors build an investment plan across categories (renovation, construction, rental, furnishing, stocks, businesses), see a simulated return, follow REM's projects and their updates, and where REM's team reviews submitted plans.
 
-## About Laravel
+Macedonian by default, with an English switch. Mobile-first (bottom navigation on phones, a sidebar on desktop).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+> **All figures are demo data.** See [docs/data-integrity.md](docs/data-integrity.md). The portal never moves money.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Laravel 12 · Inertia.js · React 19 · Tailwind CSS 4 · Recharts · lucide-react · SQLite in development (MySQL/PostgreSQL in production) · PHPUnit.
 
-## Learning Laravel
+## Quick start
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+```bash
+composer run setup          # dependencies, .env, key, SQLite file, migrations, assets
+php artisan migrate --seed  # demo data
+composer run dev            # server, queue worker and Vite
+```
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Open http://127.0.0.1:8000.
 
-## Laravel Sponsors
+| Account | Password | Area |
+|---|---|---|
+| `investor@rem.test` | `password` | Investor portal (`/portal`), 200.000 € plan, +27.2% simulated |
+| `elena@rem.test` | `password` | Investor, English, no plan yet |
+| `admin@rem.test` | `password` | Admin panel (`/admin`) |
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+More accounts and settings: [docs/setup.md](docs/setup.md).
 
-### Premium Partners
+```bash
+php artisan test   # feature tests: access control, IDOR, plan validation, calculator, admin audit, rate limit
+npm run build
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## What's inside
 
-## Contributing
+**Investor (`/portal`)**: Home (capital, simulated return, allocation, latest project news) · Investments (choose categories, sliders, live total and "Confirm plan") · Projects (active/completed, search, category filter, detail with updates) · Analytics (return by category, allocation table, insights, methodology) · Profile (details, language, public/anonymous choice, password).
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Admin (`/admin`)**: Overview · Plans (filter, detail, admin note, *Mark as reviewed*) · Investors (create, edit, enable/disable) · Categories · Projects with nested updates · read-only Audit log.
 
-## Code of Conduct
+Every performance figure is tagged *Historical*, *Target*, *Simulated* or *Actual*.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Documentation
 
-## Security Vulnerabilities
+| Document | Contents |
+|---|---|
+| [docs/setup.md](docs/setup.md) | Local setup, demo logins, settings |
+| [docs/deployment.md](docs/deployment.md) | VPS deployment: nginx, HTTPS, production `.env`, caches, queue worker |
+| [docs/database-schema.md](docs/database-schema.md) | Tables, columns, relations, how figures are derived |
+| [docs/access-control.md](docs/access-control.md) | Roles, middleware, policies, what each role sees, audit trail |
+| [docs/admin-guide.md](docs/admin-guide.md) | Adding investors, projects and updates; reviewing plans |
+| [docs/data-integrity.md](docs/data-integrity.md) | Demo data, calculation methodology, what is needed before going live |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Code map
 
-## License
+```
+app/Http/Controllers/{Auth,Portal,Admin}   thin controllers
+app/Http/Requests/{Auth,Portal,Admin}      all validation
+app/Http/Resources[/Admin]                 the only shape data leaves the server in
+app/Policies                               InvestmentPlanPolicy, ProjectPolicy
+app/Services                               PlanCalculator, Auditor
+resources/js/Pages/{Auth,Portal,Admin}     Inertia pages
+resources/js/Components                    shared UI (FigureTag, AllocationCard, DataTable…)
+resources/js/hooks, resources/js/lib       useT, usePlanDraft; formatting and plan maths
+lang/mk.json, lang/en.json                 UI strings
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Images
+
+Project photos are from [Unsplash](https://unsplash.com) and are credited on each image.
+
+---
+
+Built with Brainster Next

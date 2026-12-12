@@ -74,7 +74,7 @@ export default function AdminLayout({ title, actions, children }) {
                 <div className="mx-auto max-w-[1100px]">
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                         <h1 className="font-display text-3xl font-semibold text-navy-900">{title}</h1>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                             {actions}
                             <DemoBadge className="border-champagne-500 text-champagne-700" />
                         </div>

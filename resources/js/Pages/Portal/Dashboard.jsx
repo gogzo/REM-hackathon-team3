@@ -22,7 +22,7 @@ export default function Dashboard({ plan, stats, updates }) {
                     <section className="rounded-2xl bg-navy-900 p-6 text-ivory-50 sm:p-8">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <p className="label-caps text-champagne-400">{t('dashboard.capital')}</p>
-                            <PlanStatusChip plan={plan} />
+                            <PlanStatusChip plan={plan} onDark />
                         </div>
                         <p className="figure mt-2 text-5xl sm:text-6xl">{formatEur(plan.capital, locale)}</p>
                         <div className="mt-6 h-px bg-champagne-400/30" />
@@ -31,7 +31,7 @@ export default function Dashboard({ plan, stats, updates }) {
                                 <p className="text-sm text-ivory-100/80">{t('dashboard.avg_return')}</p>
                                 <p className="figure mt-1 text-3xl text-emerald-300">{formatPct(plan.weighted_return)}</p>
                             </div>
-                            <FigureTag type="simulated" className="border-champagne-400/70 text-champagne-400" />
+                            <FigureTag type="simulated" onDark />
                         </div>
                         <p className="mt-3 text-xs text-ivory-100/70">{t('figure.disclaimer')}</p>
                     </section>

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class AccessControlTest extends TestCase
@@ -38,5 +39,17 @@ class AccessControlTest extends TestCase
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+
+    public function test_forbidden_and_missing_pages_use_the_branded_error_page(): void
+    {
+        $investor = User::factory()->create();
+
+        $this->actingAs($investor)->get('/admin')->assertForbidden()
+            ->assertInertia(fn (Assert $page) => $page->component('Error')->where('status', 403)->where('homeUrl', '/portal')
+                ->where('title', 'Немате пристап'));
+
+        $this->get('/no-such-page')->assertNotFound()
+            ->assertInertia(fn (Assert $page) => $page->component('Error')->where('status', 404));
     }
 }
