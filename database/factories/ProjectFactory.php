@@ -32,7 +32,14 @@ class ProjectFactory extends Factory
             'description_mk' => fake()->sentence(12),
             'description_en' => fake()->sentence(12),
             'completed_at' => null,
+            'funds_in_use' => false,
         ];
+    }
+
+    /** REM has started using the money (construction or work has begun). */
+    public function fundsInUse(): static
+    {
+        return $this->state(fn () => ['funds_in_use' => true]);
     }
 
     public function completed(float $actualReturn = 20.0): static

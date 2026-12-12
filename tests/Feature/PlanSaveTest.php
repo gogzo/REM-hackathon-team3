@@ -33,7 +33,7 @@ class PlanSaveTest extends TestCase
             $allocations[] = ['category_id' => $this->categories[$i]->id, 'percent' => $percent];
         }
 
-        return $this->actingAs($this->investor)->putJson('/portal/plan', ['capital' => 200000, 'allocations' => $allocations] + $extra);
+        return $this->actingAs($this->investor)->putJson('/portal/plan', ['allocations' => $allocations] + $extra);
     }
 
     public function test_sum_of_99_is_rejected(): void
@@ -73,7 +73,6 @@ class PlanSaveTest extends TestCase
         $id = $this->categories[0]->id;
 
         $this->actingAs($this->investor)->putJson('/portal/plan', [
-            'capital' => 200000,
             'allocations' => [['category_id' => $id, 'percent' => 50], ['category_id' => $id, 'percent' => 50]],
         ])->assertStatus(422)->assertJsonValidationErrors('allocations.0.category_id');
     }
@@ -85,12 +84,20 @@ class PlanSaveTest extends TestCase
         $this->save([50, 50])->assertStatus(422)->assertJsonValidationErrors('allocations.1.category_id');
     }
 
-    public function test_capital_below_1000_is_rejected(): void
+    public function test_the_capital_comes_from_the_account_not_the_request(): void
     {
-        $this->actingAs($this->investor)->putJson('/portal/plan', [
-            'capital' => 999,
-            'allocations' => [['category_id' => $this->categories[0]->id, 'percent' => 100]],
-        ])->assertStatus(422)->assertJsonValidationErrors('capital');
+        // Only REM sets the capital: a capital sent by the investor is ignored.
+        $this->save([100], ['capital' => 5_000_000])->assertRedirect();
+
+        $this->assertSame(200000, $this->investor->investmentPlan()->value('capital'));
+    }
+
+    public function test_a_plan_cannot_be_sent_before_rem_sets_the_capital(): void
+    {
+        $this->investor->forceFill(['capital' => null])->save();
+
+        $this->save([100])->assertStatus(422)->assertJsonValidationErrors('capital');
+        $this->assertDatabaseCount('investment_plans', 0);
     }
 
     public function test_investor_cannot_update_another_investors_plan(): void

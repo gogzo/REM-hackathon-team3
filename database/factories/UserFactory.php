@@ -27,6 +27,8 @@ class UserFactory extends Factory
             'locale' => 'mk',
             'is_public' => false,
             'is_active' => true,
+            // Set by REM; investors cannot change it.
+            'capital' => 200_000,
         ];
     }
 

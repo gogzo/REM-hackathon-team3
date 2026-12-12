@@ -27,7 +27,7 @@ export default function Analytics({ plan, categories }) {
                         </h2>
                         {plan ? (
                             <>
-                                <p className="figure mt-1 text-[48px] leading-none font-extralight">{formatPct(plan.weighted_return)}</p>
+                                <p className="figure mt-1 text-[40px] leading-none font-extrabold lg:text-[44px]">{formatPct(plan.weighted_return)}</p>
                                 <p className="mt-3 flex flex-wrap gap-2">
                                     <FigureTag type="historical" /> <FigureTag type="simulated" />
                                 </p>
@@ -49,7 +49,7 @@ export default function Analytics({ plan, categories }) {
                                 </ul>
                             </>
                         ) : (
-                            <p className="mt-3 text-[15px] text-ink-2">
+                            <p className="mt-3 text-base text-ink-2">
                                 {t('analytics.no_plan')}{' '}
                                 <Link href="/portal/plan" className="link">
                                     {t('dashboard.create_plan')}
@@ -60,7 +60,7 @@ export default function Analytics({ plan, categories }) {
 
                     <section aria-labelledby="bycat-h">
                         <div className="mb-4 flex items-baseline justify-between gap-3">
-                            <h2 id="bycat-h" className="text-[19px] font-medium tracking-[-0.01em]">
+                            <h2 id="bycat-h" className="type-h3">
                                 {t('analytics.historical_by_category')}
                             </h2>
                             <FigureTag type="historical" />
@@ -71,7 +71,7 @@ export default function Analytics({ plan, categories }) {
 
                     {plan && (
                         <section aria-labelledby="table-h">
-                            <h2 id="table-h" className="mb-3 text-[19px] font-medium tracking-[-0.01em]">
+                            <h2 id="table-h" className="mb-3 type-h3">
                                 {t('analytics.table_title')}
                             </h2>
                             <AllocationBreakdown plan={plan} />
@@ -82,7 +82,7 @@ export default function Analytics({ plan, categories }) {
                 <div className="grid gap-12">
                     {plan && (
                         <section aria-labelledby="insights-h">
-                            <h2 id="insights-h" className="mb-2 text-[19px] font-medium tracking-[-0.01em]">
+                            <h2 id="insights-h" className="mb-2 type-h3">
                                 {t('analytics.insights_title')}
                             </h2>
                             <DemoInsights plan={plan} stacked />
@@ -90,7 +90,7 @@ export default function Analytics({ plan, categories }) {
                     )}
 
                     <section aria-labelledby="legend-h">
-                        <h2 id="legend-h" className="mb-3 text-[19px] font-medium tracking-[-0.01em]">
+                        <h2 id="legend-h" className="mb-3 type-h3">
                             {t('analytics.legend_title')}
                         </h2>
                         <ul className="grid gap-2.5">
@@ -104,7 +104,7 @@ export default function Analytics({ plan, categories }) {
                     </section>
 
                     <details className="group border-y border-line">
-                        <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between py-3 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
+                        <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between py-3 text-lg font-medium [&::-webkit-details-marker]:hidden">
                             {t('analytics.methodology')}
                             <CaretDownIcon className="transition-transform group-open:rotate-180" aria-hidden="true" />
                         </summary>

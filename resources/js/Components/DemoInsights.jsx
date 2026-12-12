@@ -21,7 +21,7 @@ export default function DemoInsights({ plan, stacked = false }) {
     return (
         <ol className={`grid gap-x-8 ${stacked ? "" : "sm:grid-cols-3"}`}>
             {insights.map((text, i) => (
-                <li key={text} className="grid grid-cols-[32px_1fr] gap-2 border-t border-line py-3 text-[15px] text-ink">
+                <li key={text} className="grid grid-cols-[32px_1fr] gap-2 border-t border-line py-3 text-base text-ink">
                     <span className="mono pt-0.5 text-xs text-ink-3">0{i + 1}</span>
                     <p>{text}</p>
                 </li>

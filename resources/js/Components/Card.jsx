@@ -4,7 +4,7 @@ export default function Card({ as: Tag = 'section', title, action, className = '
         <Tag className={`${plain ? '' : 'border border-line bg-surface p-5 sm:p-6'} ${className}`} {...rest}>
             {(title || action) && (
                 <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                    {title && <h2 className="text-[19px] font-medium tracking-[-0.01em] text-ink">{title}</h2>}
+                    {title && <h2 className="type-h3 text-ink">{title}</h2>}
                     {action}
                 </div>
             )}

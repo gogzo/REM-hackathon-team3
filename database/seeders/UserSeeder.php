@@ -6,6 +6,7 @@ use App\Enums\PlanStatus;
 use App\Enums\Role;
 use App\Models\Category;
 use App\Models\InvestmentPlan;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
@@ -22,19 +23,28 @@ class UserSeeder extends Seeder
     {
         $admin = $this->user('admin@rem.test', 'REM Администратор', Role::Admin);
 
-        $filip = $this->user('investor@rem.test', 'Филип Филиповски', Role::Investor, alias: 'Анонимен инвеститор #1042');
-        $this->plan($filip, 200_000, self::DEMO_SPLIT, PlanStatus::Submitted, '2026-12-01 10:15');
+        // REM sets every investor's capital; investors cannot change it.
+        $filip = $this->user('investor@rem.test', 'Филип Филиповски', Role::Investor, alias: 'Анонимен инвеститор #1042', capital: 200_000);
+        // Diamond Residence 18 and Grand River Apartments already use their funds, so those amounts are locked.
+        $this->plan($filip, self::DEMO_SPLIT, PlanStatus::Submitted, '2026-12-01 10:15', projects: [
+            'Diamond Residence 18' => 40_000, 'Grand River Apartments' => 30_000,
+            'Urban Living Development' => 25_000, 'Sky City Suites' => 20_000,
+        ]);
 
-        $ana = $this->user('ana@rem.test', 'Ана Стојанова', Role::Investor, public: true);
-        $this->plan($ana, 150_000, ['rental' => 40, 'business' => 30, 'stocks' => 30], PlanStatus::Reviewed, '2026-11-12 09:30', $admin);
+        $ana = $this->user('ana@rem.test', 'Ана Стојанова', Role::Investor, public: true, capital: 150_000);
+        $this->plan($ana, ['rental' => 40, 'business' => 30, 'stocks' => 30], PlanStatus::Reviewed, '2026-11-12 09:30', $admin, [
+            'Hospitality Growth' => 30_000, 'Balkan Growth Portfolio' => 45_000,
+        ]);
 
-        $marko = $this->user('marko@rem.test', 'Марко Николов', Role::Investor);
-        $this->plan($marko, 80_000, ['construction' => 60, 'renovation' => 40], PlanStatus::Submitted, '2026-12-08 16:45');
+        $marko = $this->user('marko@rem.test', 'Марко Николов', Role::Investor, capital: 80_000);
+        $this->plan($marko, ['construction' => 60, 'renovation' => 40], PlanStatus::Submitted, '2026-12-08 16:45', projects: [
+            'Grand River Apartments' => 20_000, 'Diamond Residence 18' => 10_000,
+        ]);
 
-        $this->user('elena@rem.test', 'Елена Петрова', Role::Investor, locale: 'en');
+        $this->user('elena@rem.test', 'Елена Петрова', Role::Investor, locale: 'en', capital: 50_000);
     }
 
-    private function user(string $email, string $name, Role $role, bool $public = false, ?string $alias = null, string $locale = 'mk'): User
+    private function user(string $email, string $name, Role $role, bool $public = false, ?string $alias = null, string $locale = 'mk', ?int $capital = null): User
     {
         $user = User::firstOrNew(['email' => $email]);
         $user->forceFill([
@@ -44,6 +54,7 @@ class UserSeeder extends Seeder
             'locale' => $locale,
             'is_public' => $public,
             'is_active' => true,
+            'capital' => $capital,
             'email_verified_at' => now(),
         ]);
         if ($alias) {
@@ -54,12 +65,15 @@ class UserSeeder extends Seeder
         return $user;
     }
 
-    /** @param array<string, int> $split category slug => percent */
-    private function plan(User $user, int $capital, array $split, PlanStatus $status, string $submittedAt, ?User $reviewer = null): void
+    /**
+     * @param  array<string, int>  $split  category slug => percent
+     * @param  array<string, int>  $projects  project name => amount (step two)
+     */
+    private function plan(User $user, array $split, PlanStatus $status, string $submittedAt, ?User $reviewer = null, array $projects = []): void
     {
         $plan = InvestmentPlan::firstOrNew(['user_id' => $user->id]);
         $plan->forceFill([
-            'capital' => $capital,
+            'capital' => $user->capital,
             'status' => $status,
             'submitted_at' => Carbon::parse($submittedAt),
             'reviewed_at' => $reviewer ? Carbon::parse($submittedAt)->addDays(2) : null,
@@ -71,6 +85,12 @@ class UserSeeder extends Seeder
         $plan->allocations()->delete();
         foreach ($split as $slug => $percent) {
             $plan->allocations()->create(['category_id' => $categories[$slug], 'percent' => $percent]);
+        }
+
+        $projectIds = Project::whereIn('name', array_keys($projects))->pluck('id', 'name');
+        $plan->projects()->delete();
+        foreach ($projects as $name => $amount) {
+            $plan->projects()->create(['project_id' => $projectIds[$name], 'amount' => $amount]);
         }
     }
 }

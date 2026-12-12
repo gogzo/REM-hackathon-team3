@@ -35,9 +35,9 @@ npm run build
 
 ## What's inside
 
-**Investor (`/portal`)**: Home (capital, simulated return, allocation, latest project news) · Investments (choose categories, sliders, live total and "Confirm plan") · Projects (active/completed, search, category filter, detail with updates) · Analytics (return by category, allocation table, insights, methodology) · Profile (details, language, public/anonymous choice, password).
+**Investor (`/portal`)**: Home (capital, simulated return, allocation, latest project news) · Investments in two steps (1: categories with sliders and a live total; 2: euros per project that is not completed, with money already in use locked; then "Send the plan"). The capital is set by REM, not by the investor · Projects (active/completed, search, category filter, detail with updates) · Analytics (return by category, allocation table, insights, methodology) · Profile (details, language, public/anonymous choice, password).
 
-**Admin (`/admin`)**: Overview · Plans (filter, detail, admin note, *Mark as reviewed*) · Investors (create, edit, enable/disable) · Categories · Projects with nested updates · read-only Audit log.
+**Admin (`/admin`)**: Overview · Plans (filter, detail, admin note, *Mark as reviewed*) · Investors (create, edit, set capital, enable/disable; there is no self sign-up) · Categories · Projects with nested updates and a "Funds are in use" switch that locks investors' money in that project · read-only Audit log.
 
 Every performance figure is tagged *Historical*, *Target*, *Simulated* or *Actual*.
 

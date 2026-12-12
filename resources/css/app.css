@@ -5,36 +5,38 @@
 @source '../js';
 
 /*
- * REM INVEST · "Нацрт" design system
+ * REM INVEST · "Нацрт" design system, in the REM palette
  * The investor's capital is drawn like an architectural plan. Line grammar, used everywhere:
- *   solid line  = actual / sent / built
+ *   solid line  = actual / sent / built (and money already in use)
  *   dashed line = target / planned / not sent yet
  *   outline     = historical
  *   hatching    = simulated, or over the limit (diagonal hatching means nothing else)
- * Shape rule: everything is square. Only people (avatars) are round.
- * Green is used only for actual results. Targets and averages stay in ink.
+ * Colours (team palette, 12.12.2026): white #FFFFFF, porcelain #EDEDED, REM red #C8102E, gray #5A5A5A, black #222222.
+ * Red is for the main action and the active state. Green is used only for actual results.
+ * Type: Manrope. H1 40/64, H2 32/44, H3 24/28, body 16, label 13/14 (mobile/desktop).
+ * Shape: square (radius 0), lines 1-2 px, no shadows. Only people (avatars) and the active tab's pocket are round.
  */
 
-/* Legacy palette names, still used by the admin pages, mapped onto the new palette. */
+/* Legacy palette names, still used by a few admin pages, mapped onto the REM palette. */
 @theme {
-    --color-navy-950: #08111f;
-    --color-navy-900: #0c1829;
-    --color-navy-800: #1a2740;
-    --color-navy-600: #3b4656;
-    --color-ivory-50: #f0eee7;
-    --color-ivory-100: #e7e4da;
-    --color-ivory-200: #d6d2c6;
-    --color-champagne-400: #cdb78e;
-    --color-champagne-500: #9a8050;
-    --color-champagne-700: #6f5b33;
-    --color-emerald-300: #63c79f;
-    --color-emerald-600: #17634a;
-    --color-emerald-700: #17634a;
-    --color-loss-600: #a23f1b;
+    --color-navy-950: #161616;
+    --color-navy-900: #222222;
+    --color-navy-800: #333333;
+    --color-navy-600: #5a5a5a;
+    --color-ivory-50: #ffffff;
+    --color-ivory-100: #ededed;
+    --color-ivory-200: #dcdcdc;
+    --color-champagne-400: #ff5a6e;
+    --color-champagne-500: #c8102e;
+    --color-champagne-700: #a30d25;
+    --color-emerald-300: #4cc38a;
+    --color-emerald-600: #17694a;
+    --color-emerald-700: #17694a;
+    --color-loss-600: #c8102e;
 
-    --font-sans: 'Geologica', 'Segoe UI', system-ui, sans-serif;
-    --font-display: 'Geologica', 'Segoe UI', system-ui, sans-serif;
-    --font-mono: 'Martian Mono', ui-monospace, 'Cascadia Mono', monospace;
+    --font-sans: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    --font-display: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
 
     /* Square everywhere. rounded-full (avatars) is not affected. */
     --radius-xs: 0px;
@@ -60,71 +62,82 @@
     --color-line: var(--line);
     --color-line-2: var(--line-2);
     --color-on-ink: var(--on-ink);
-    --color-champ: var(--champ);
-    --color-champ-ink: var(--champ-ink);
+    --color-accent: var(--accent);
+    --color-accent-ink: var(--accent-ink);
+    --color-cta: var(--cta);
+    --color-on-cta: var(--on-cta);
     --color-pos: var(--pos);
     --color-warn: var(--warn);
 }
 
-/* Light: ivory paper, midnight ink. Contrast on --bg: ink 15:1, ink-2 8:1, ink-3 5.3:1, pos 6.2:1, warn 5.5:1, champ 3.2:1 (non-text). */
+/* Light: white page, porcelain sections, black ink. Contrast on white: ink 15.9:1, ink-2 6.9:1, ink-3 5.3:1 (4.5:1 on porcelain), red 5.9:1, pos 6.4:1. */
 :root,
 [data-theme='light'] {
-    --bg: #f0eee7;
-    --surface: #f8f7f3;
-    --surface-2: #e5e2d8;
-    --ink: #0c1829;
-    --ink-2: #3b4656;
-    --ink-3: #59626f;
-    --line: rgb(12 24 41 / 0.16);
-    --line-2: rgb(12 24 41 / 0.32);
-    --pat: rgb(12 24 41 / 0.16);
-    --on-ink: #f4f2ec;
-    --champ: #9a8050;
-    --champ-ink: #6f5b33;
-    --pos: #17634a;
-    --warn: #a23f1b;
-    --warn-soft: rgb(162 63 27 / 0.55);
-    --scrim: rgb(12 24 41 / 0.5);
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #ededed;
+    --ink: #222222;
+    --ink-2: #5a5a5a;
+    --ink-3: #6b6b6b;
+    --line: rgb(34 34 34 / 0.14);
+    --line-2: rgb(34 34 34 / 0.34);
+    --pat: rgb(34 34 34 / 0.15);
+    --on-ink: #ffffff;
+    --accent: #c8102e;
+    --accent-ink: #c8102e;
+    --cta: #c8102e;
+    --cta-hover: #a30d25;
+    --on-cta: #ffffff;
+    --pos: #17694a;
+    --warn: #c8102e;
+    --warn-soft: rgb(200 16 46 / 0.5);
+    --scrim: rgb(34 34 34 / 0.55);
     color-scheme: light;
 }
 
 [data-theme='dark'] {
-    --bg: #08111f;
-    --surface: #0f1a2c;
-    --surface-2: #172438;
-    --ink: #ece9e1;
-    --ink-2: #b9bec8;
-    --ink-3: #939ba8;
-    --line: rgb(236 233 225 / 0.14);
-    --line-2: rgb(236 233 225 / 0.3);
-    --pat: rgb(236 233 225 / 0.14);
-    --on-ink: #08111f;
-    --champ: #cdb78e;
-    --champ-ink: #d8c49d;
-    --pos: #63c79f;
-    --warn: #ee8a63;
-    --warn-soft: rgb(238 138 99 / 0.6);
+    --bg: #161616;
+    --surface: #222222;
+    --surface-2: #2e2e2e;
+    --ink: #f4f4f4;
+    --ink-2: #c4c4c4;
+    --ink-3: #a6a6a6;
+    --line: rgb(255 255 255 / 0.13);
+    --line-2: rgb(255 255 255 / 0.3);
+    --pat: rgb(255 255 255 / 0.14);
+    --on-ink: #161616;
+    --accent: #ff5a6e;
+    --accent-ink: #ff7b8b;
+    --cta: #c8102e;
+    --cta-hover: #e0233f;
+    --on-cta: #ffffff;
+    --pos: #4cc38a;
+    --warn: #ff6b7d;
+    --warn-soft: rgb(255 107 125 / 0.55);
     --scrim: rgb(0 0 0 / 0.6);
     color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) {
-        --bg: #08111f;
-        --surface: #0f1a2c;
-        --surface-2: #172438;
-        --ink: #ece9e1;
-        --ink-2: #b9bec8;
-        --ink-3: #939ba8;
-        --line: rgb(236 233 225 / 0.14);
-        --line-2: rgb(236 233 225 / 0.3);
-        --pat: rgb(236 233 225 / 0.14);
-        --on-ink: #08111f;
-        --champ: #cdb78e;
-        --champ-ink: #d8c49d;
-        --pos: #63c79f;
-        --warn: #ee8a63;
-        --warn-soft: rgb(238 138 99 / 0.6);
+        --bg: #161616;
+        --surface: #222222;
+        --surface-2: #2e2e2e;
+        --ink: #f4f4f4;
+        --ink-2: #c4c4c4;
+        --ink-3: #a6a6a6;
+        --line: rgb(255 255 255 / 0.13);
+        --line-2: rgb(255 255 255 / 0.3);
+        --pat: rgb(255 255 255 / 0.14);
+        --on-ink: #161616;
+        --accent: #ff5a6e;
+        --accent-ink: #ff7b8b;
+        --cta: #c8102e;
+        --cta-hover: #e0233f;
+        --on-cta: #ffffff;
+        --pos: #4cc38a;
+        --warn: #ff6b7d;
+        --warn-soft: rgb(255 107 125 / 0.55);
         --scrim: rgb(0 0 0 / 0.6);
         color-scheme: dark;
     }
@@ -138,10 +151,12 @@
     }
     body {
         font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.55;
         -webkit-font-smoothing: antialiased;
     }
     :focus-visible {
-        outline: 2px solid var(--champ);
+        outline: 2px solid var(--accent);
         outline-offset: 2px;
     }
     input[type='search']::-webkit-search-cancel-button {
@@ -156,27 +171,38 @@
 }
 
 @layer components {
-    /* Buttons: square, ink. A disabled primary button is drawn dashed (not available yet). */
+    /* Type scale (handoff): mobile first, desktop from lg. */
+    .type-h1 {
+        @apply text-[40px] leading-[1.1] font-extrabold tracking-[-0.02em] lg:text-[64px];
+    }
+    .type-h2 {
+        @apply text-[32px] leading-[1.15] font-bold tracking-[-0.015em] lg:text-[44px];
+    }
+    .type-h3 {
+        @apply text-2xl leading-[1.25] font-bold tracking-[-0.01em] lg:text-[28px];
+    }
+
+    /* Buttons: square. Primary = REM red. A disabled primary button is drawn dashed (not available yet). */
     .btn-primary {
-        @apply inline-flex min-h-12 items-center justify-center gap-2 border border-ink bg-ink px-6 text-[15px] font-medium whitespace-nowrap text-on-ink transition-[transform,background-color,color] duration-150 active:scale-[0.985] disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-2 disabled:bg-transparent disabled:text-ink-3 disabled:active:scale-100;
+        @apply inline-flex min-h-12 items-center justify-center gap-2 border border-cta bg-cta px-6 text-base font-bold whitespace-nowrap text-on-cta transition-[transform,background-color,color] duration-150 hover:bg-(--cta-hover) active:scale-[0.985] disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-2 disabled:bg-transparent disabled:font-semibold disabled:text-ink-3 disabled:active:scale-100;
     }
     .btn-secondary {
-        @apply inline-flex min-h-12 items-center justify-center gap-2 border border-ink bg-transparent px-6 text-[15px] font-medium whitespace-nowrap text-ink transition-[transform,background-color] duration-150 hover:bg-surface-2 active:scale-[0.985] disabled:cursor-not-allowed disabled:border-line-2 disabled:text-ink-3;
+        @apply inline-flex min-h-12 items-center justify-center gap-2 border border-ink bg-transparent px-6 text-base font-semibold whitespace-nowrap text-ink transition-[transform,background-color] duration-150 hover:bg-surface-2 active:scale-[0.985] disabled:cursor-not-allowed disabled:border-line-2 disabled:text-ink-3;
     }
     .btn-quiet {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 border border-line-2 bg-transparent px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-2;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 border border-line-2 bg-transparent px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-surface-2;
     }
     .btn-danger {
-        @apply inline-flex min-h-12 items-center justify-center gap-2 border border-warn bg-warn px-6 text-[15px] font-medium text-white transition-colors duration-150 hover:opacity-90;
+        @apply inline-flex min-h-12 items-center justify-center gap-2 border border-cta bg-cta px-6 text-base font-bold text-on-cta transition-colors duration-150 hover:opacity-90;
     }
     .link {
         @apply inline-flex min-h-11 items-center gap-1.5 font-medium text-ink underline decoration-line-2 underline-offset-4 transition-opacity hover:decoration-ink active:opacity-60;
     }
     .label-caps {
-        @apply text-[13px] font-medium text-ink-3;
+        @apply text-[13px] leading-[1.4] font-semibold text-ink-3 lg:text-sm;
     }
     .input {
-        @apply block min-h-12 w-full border border-line-2 bg-surface px-3.5 text-base text-ink transition-colors placeholder:text-ink-3 focus:border-ink focus:shadow-[inset_0_-2px_0_var(--champ)] focus:outline-none aria-[invalid=true]:border-warn;
+        @apply block min-h-12 w-full border border-line-2 bg-surface px-3.5 text-base text-ink transition-colors placeholder:text-ink-3 focus:border-ink focus:shadow-[inset_0_-2px_0_var(--accent)] focus:outline-none aria-[invalid=true]:border-warn;
     }
     select.input {
         @apply appearance-none bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-9;
@@ -185,18 +211,17 @@
         background-position: right 18px center, right 13px center;
     }
     .figure {
-        @apply font-light tracking-[-0.03em] lining-nums tabular-nums;
+        @apply font-bold tracking-[-0.02em] lining-nums tabular-nums;
     }
+    /* Amounts in running text: same family, fixed-width digits so columns line up. */
     .mono {
-        font-family: var(--font-mono);
-        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums lining-nums;
     }
 
     /* Data-kind tags: the text says it, the line shape repeats it. */
     .tag {
-        @apply inline-flex h-[22px] items-center gap-1.5 border border-line-2 px-1.5 text-[11px] whitespace-nowrap text-ink-2;
-        font-family: var(--font-mono);
-        letter-spacing: 0.01em;
+        @apply inline-flex h-6 items-center gap-1.5 border border-line-2 px-1.5 text-xs font-semibold whitespace-nowrap text-ink-2;
     }
     .tag::before {
         content: '';
@@ -338,10 +363,31 @@
         border-width: 0.5px;
     }
     .fp__room.hl {
-        background-color: color-mix(in srgb, var(--champ) 24%, transparent);
+        background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+    }
+    /* Step two: projects inside a room. Dashed = planned, solid = money already in use. */
+    .fp__part {
+        position: absolute;
+        border: 1px dashed var(--ink);
+        background-color: color-mix(in srgb, var(--surface) 55%, transparent);
+        transition:
+            left 200ms var(--ease-out),
+            top 200ms var(--ease-out),
+            width 200ms var(--ease-out),
+            height 200ms var(--ease-out),
+            background-color 200ms;
+    }
+    .fp__part.is-locked {
+        border: 2px solid var(--ink);
+        background-color: color-mix(in srgb, var(--ink) 12%, var(--surface));
+    }
+    .fp__part.hl {
+        background-color: color-mix(in srgb, var(--accent) 22%, var(--surface));
+        border-color: var(--accent);
     }
     .fp__lbl {
         position: absolute;
+        z-index: 1;
         inset: 8px 8px auto 8px;
         display: grid;
         gap: 1px;
@@ -357,20 +403,21 @@
         white-space: nowrap;
     }
     .fp__lbl .n {
-        font-size: 12px;
-        font-weight: 500;
+        font-size: 13px;
+        font-weight: 700;
         line-height: 1.25;
     }
     .fp__lbl .p {
         font-size: 24px;
-        font-weight: 300;
-        letter-spacing: -0.03em;
-        line-height: 1.05;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.1;
         font-variant-numeric: tabular-nums;
     }
     .fp__lbl .e {
-        font-family: var(--font-mono);
-        font-size: 11px;
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
         color: var(--ink-2);
     }
     .fp__room.s .fp__lbl .n,
@@ -395,7 +442,8 @@
     }
     .fp__free span,
     .fp__over span {
-        font-size: 12.5px;
+        font-size: 13px;
+        font-weight: 600;
         line-height: 1.3;
         text-align: center;
         background: var(--surface);
@@ -415,7 +463,7 @@
         right: 8px;
         bottom: 8px;
         color: var(--warn);
-        font-weight: 600;
+        font-weight: 700;
         white-space: nowrap;
     }
     .fp--mini .fp__lbl,
@@ -490,7 +538,7 @@
         border: 0;
         background:
             linear-gradient(var(--ink), var(--ink)) center 6px / 3px 30px no-repeat,
-            linear-gradient(var(--champ), var(--champ)) center 4px / 13px 5px no-repeat;
+            linear-gradient(var(--accent), var(--accent)) center 4px / 13px 5px no-repeat;
     }
     .ruler input[type='range']::-moz-range-thumb {
         width: 22px;
@@ -499,15 +547,15 @@
         border-radius: 0;
         background:
             linear-gradient(var(--ink), var(--ink)) center 6px / 3px 30px no-repeat,
-            linear-gradient(var(--champ), var(--champ)) center 4px / 13px 5px no-repeat;
+            linear-gradient(var(--accent), var(--accent)) center 4px / 13px 5px no-repeat;
     }
     .ruler input[type='range']:focus-visible::-webkit-slider-thumb {
-        outline: 2px solid var(--champ);
+        outline: 2px solid var(--accent);
     }
 
     /* Square switch: hollow knob = off, filled track = on. */
     .switch {
-        @apply inline-flex min-h-11 cursor-pointer items-center gap-2 pl-2 text-[13px] text-ink-3;
+        @apply inline-flex min-h-11 cursor-pointer items-center gap-2 pl-2 text-[13px] font-semibold text-ink-3;
     }
     .switch .track {
         position: relative;
@@ -527,20 +575,53 @@
         transition: transform 200ms var(--ease-out);
     }
     .switch input:checked ~ .track {
-        background: var(--ink);
-        border-color: var(--ink);
+        background: var(--cta);
+        border-color: var(--cta);
     }
     .switch input:checked ~ .track::after {
         transform: translateX(18px);
-        background: var(--on-ink);
-        border-color: var(--on-ink);
+        background: var(--on-cta);
+        border-color: var(--on-cta);
+    }
+    .switch:has(input:disabled) {
+        cursor: not-allowed;
     }
     .switch:has(input:checked) {
         color: var(--ink);
     }
     .switch:has(input:focus-visible) .track {
-        outline: 2px solid var(--champ);
+        outline: 2px solid var(--accent);
         outline-offset: 2px;
+    }
+
+    /* ---------- Phone tab bar: porcelain bar, the active tab in a white pocket ---------- */
+    .tabbar {
+        padding-bottom: env(safe-area-inset-bottom);
+        background: linear-gradient(to bottom, transparent 64px, var(--surface-2) 64px);
+    }
+    .tabbar__bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        overflow: visible;
+    }
+    .tabbar__fill {
+        fill: var(--surface-2);
+    }
+    .tabbar__pocket {
+        fill: var(--bg);
+    }
+    .tabbar__line {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 1.5;
+    }
+    .tabbar__plain {
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 64px;
+        background: var(--surface-2);
+        border-top: 1.5px solid var(--ink);
     }
 
     /* ---------- Elevation drawings ---------- */
@@ -579,13 +660,14 @@
         fill: none;
     }
     .elev .lvl {
-        stroke: var(--champ);
+        stroke: var(--accent);
         stroke-width: 1.5;
         vector-effect: non-scaling-stroke;
     }
     .elev .lvl-t {
-        fill: var(--champ-ink);
-        font-family: var(--font-mono);
+        fill: var(--accent-ink);
+        font-family: var(--font-sans);
+        font-weight: 700;
         font-size: 13px;
     }
 }

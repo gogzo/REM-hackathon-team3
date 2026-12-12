@@ -19,7 +19,7 @@ export default function PasswordForm() {
 
     return (
         <section aria-labelledby="pw-h">
-            <h2 id="pw-h" className="mb-3 text-[19px] font-medium tracking-[-0.01em]">
+            <h2 id="pw-h" className="mb-3 type-h3">
                 {t('profile.change_password')}
             </h2>
             <form onSubmit={submit} className="grid gap-4" noValidate>

@@ -17,6 +17,9 @@ class ProjectSeeder extends Seeder
 {
     private const IMG = 'https://images.unsplash.com/photo-%s?auto=format&fit=crop&w=1200&q=70';
 
+    /** REM has started using the money in these: investors can no longer move what they put in. */
+    private const FUNDS_IN_USE = ['Diamond Residence 18', 'Grand River Apartments'];
+
     // name, category, location, invested, target value, progress, target return, image, description mk, description en
     private const ACTIVE = [
         ['Diamond Residence 18', 'renovation', 'Центар, Скопје', 185000, 245000, 72, 32.4, '1600585154340-be6161a56a0c',
@@ -154,6 +157,7 @@ class ProjectSeeder extends Seeder
                 'description_mk' => $mk,
                 'description_en' => $en,
                 'completed_at' => null,
+                'funds_in_use' => in_array($name, self::FUNDS_IN_USE, true),
             ]);
         }
 
@@ -172,6 +176,7 @@ class ProjectSeeder extends Seeder
                 'description_mk' => $mk,
                 'description_en' => $en,
                 'completed_at' => Carbon::parse($completedAt),
+                'funds_in_use' => true,
             ]);
         }
     }

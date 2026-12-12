@@ -36,6 +36,14 @@ class PlanResource extends JsonResource
                 'amount' => $rows[$a->category_id]['amount'],
                 'contribution' => $rows[$a->category_id]['contribution'],
             ])->values(),
+            'projects' => $this->whenLoaded('projects', fn () => $this->projects->sortByDesc('amount')->map(fn ($p) => [
+                'id' => $p->project_id,
+                'name' => $p->project->name,
+                'category_id' => $p->project->category_id,
+                'status' => $p->project->status->value,
+                'funds_in_use' => $p->project->funds_in_use,
+                'amount' => $p->amount,
+            ])->values()),
         ];
     }
 }

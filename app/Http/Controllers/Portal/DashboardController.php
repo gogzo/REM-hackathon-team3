@@ -16,12 +16,13 @@ class DashboardController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        $plan = $request->user()->investmentPlan()->with('allocations.category')->first();
+        $plan = $request->user()->investmentPlan()->with(['allocations.category', 'projects.project'])->first();
 
         $counts = Project::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
 
         return Inertia::render('Portal/Dashboard', [
             'plan' => $plan ? PlanResource::make($plan) : null,
+            'capital' => $request->user()->capital,
             'stats' => [
                 'active' => (int) ($counts[ProjectStatus::Active->value] ?? 0),
                 'completed' => (int) ($counts[ProjectStatus::Completed->value] ?? 0),

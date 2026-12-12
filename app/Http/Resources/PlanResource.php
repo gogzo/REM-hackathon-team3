@@ -7,7 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * The signed-in investor's own plan, with the server-computed figures. Expects allocations.category loaded.
+ * The signed-in investor's own plan, with the server-computed figures. Expects allocations.category loaded
+ * (and projects.project for step two).
  *
  * @mixin \App\Models\InvestmentPlan
  */
@@ -35,6 +36,26 @@ class PlanResource extends JsonResource
                     'contribution' => $rows[$a->category_id]['contribution'],
                     'category' => CategoryResource::make($a->category)->resolve(),
                 ])->values(),
+            'projects' => $this->whenLoaded('projects', fn () => $this->projectRows()),
+            // project id => amount REM is already using; the investor cannot move it.
+            'locked' => (object) $this->lockedAmounts(),
         ];
+    }
+
+    private function projectRows(): array
+    {
+        $locked = $this->lockedAmounts();
+
+        return $this->projects
+            ->sortByDesc('amount')
+            ->map(fn ($p) => [
+                'project_id' => $p->project_id,
+                'amount' => $p->amount,
+                'name' => $p->project->name,
+                'category_id' => $p->project->category_id,
+                'status' => $p->project->status->value,
+                'funds_in_use' => $p->project->funds_in_use,
+                'locked' => isset($locked[$p->project_id]),
+            ])->values()->all();
     }
 }

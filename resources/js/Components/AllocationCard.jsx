@@ -1,4 +1,4 @@
-import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
+import { LockSimpleIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import { useId } from 'react';
 import CategoryIcon from '@/Components/CategoryIcon';
 import useT from '@/hooks/useT';
@@ -8,13 +8,16 @@ import { patternFor } from '@/lib/patterns';
 /**
  * One category on the plan screen. A switch adds it to the plan; then the exact percent (typed),
  * a ruler slider in 5% steps, and − / + buttons so dragging is never the only way (WCAG 2.5.7).
+ * Money REM already uses in this category's projects (`lockedAmount`) keeps the category in the plan
+ * and sets the lowest percent (`minPercent`).
  */
-export default function AllocationCard({ category, selected, percent = 0, amount = 0, onToggle, onPercent, onFocusRange, error }) {
+export default function AllocationCard({ category, selected, percent = 0, amount = 0, minPercent = 0, lockedAmount = 0, onToggle, onPercent, onFocusRange, error }) {
     const { t, locale, pick } = useT();
     const id = useId();
     const name = pick(category, 'name');
     const short = pick(category, 'short');
-    const step = (d) => onPercent(Math.max(0, Math.min(100, percent + d)));
+    const step = (d) => onPercent(Math.max(minPercent, Math.min(100, percent + d)));
+    const pinned = selected && lockedAmount > 0;
 
     return (
         <li className={`border-t border-line py-4 last:border-b ${selected ? '' : 'text-ink-2'}`} id={`cat-${category.id}`}>
@@ -26,12 +29,12 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                 </span>
                 <p className={`leading-snug font-medium [overflow-wrap:anywhere] ${selected ? 'text-ink' : 'text-ink-2'}`}>{name}</p>
                 <div className="flex items-center justify-between gap-3">
-                    <p className="text-[13.5px] text-ink-2">
-                        <span className="mono text-[12.5px]">{formatPct(category.historical_return)}</span> {t('plan.historical_avg')}
+                    <p className="text-sm text-ink-2">
+                        <span className="mono text-[13px]">{formatPct(category.historical_return)}</span> {t('plan.historical_avg')}
                     </p>
                     <label className="switch -my-1 shrink-0">
                         <span className="hidden min-[340px]:inline">{t('plan.in_plan')}</span>
-                        <input type="checkbox" className="sr-only" checked={selected} onChange={onToggle} aria-label={`${name}, ${t('plan.in_plan')}`} />
+                        <input type="checkbox" className="sr-only" checked={selected} disabled={pinned} onChange={onToggle} aria-label={`${name}, ${t('plan.in_plan')}`} />
                         <span className="track" aria-hidden="true" />
                     </label>
                 </div>
@@ -43,7 +46,7 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                         <label htmlFor={`${id}-num`} className="sr-only">
                             {t('plan.percent_exact_for', { name })}
                         </label>
-                        <span className="inline-flex items-baseline border-b border-dashed border-line-2 focus-within:border-champ">
+                        <span className="inline-flex items-baseline border-b border-dashed border-line-2 focus-within:border-accent">
                             <input
                                 id={`${id}-num`}
                                 type="number"
@@ -61,7 +64,7 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                         </span>
                     </div>
                     <div className="mt-1 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-1.5">
-                        <button type="button" onClick={() => step(-5)} disabled={percent <= 0} className="grid size-11 place-items-center border border-line-2 transition-colors hover:bg-surface-2 disabled:opacity-35" aria-label={t('plan.decrease', { name: short })}>
+                        <button type="button" onClick={() => step(-5)} disabled={percent <= minPercent} className="grid size-11 place-items-center border border-line-2 transition-colors hover:bg-surface-2 disabled:opacity-35" aria-label={t('plan.decrease', { name: short })}>
                             <MinusIcon aria-hidden="true" />
                         </button>
                         <div className="ruler" style={{ '--p': Math.min(percent, 100) }}>
@@ -87,6 +90,12 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                             <PlusIcon aria-hidden="true" />
                         </button>
                     </div>
+                    {pinned && (
+                        <p className="mt-2 flex items-start gap-1.5 text-[13px] text-ink-2 lg:text-sm">
+                            <LockSimpleIcon className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                            {t('plan.category_locked', { amount: formatEur(lockedAmount, locale), percent: minPercent })}
+                        </p>
+                    )}
                     {error && <p className="mt-2 text-sm text-warn">{error}</p>}
                 </>
             )}

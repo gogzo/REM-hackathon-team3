@@ -13,7 +13,7 @@ export default function CategoryReturnList({ categories, selectedIds }) {
                 const inPlan = !selectedIds || selectedIds.has(c.id);
                 return (
                     <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5">
-                        <span className={`flex items-center gap-2.5 text-[15px] ${inPlan ? 'font-medium text-ink' : 'text-ink-3'}`}>
+                        <span className={`flex items-center gap-2.5 text-base ${inPlan ? 'font-medium text-ink' : 'text-ink-3'}`}>
                             <span className={`swatch ${patternFor(c)}`} aria-hidden="true" />
                             <span className="truncate">{pick(c, 'short')}</span>
                         </span>
@@ -24,7 +24,7 @@ export default function CategoryReturnList({ categories, selectedIds }) {
                                 style={{ width: `${(c.historical_return / max) * 100}%` }}
                             />
                         </span>
-                        {selectedIds && <span className="col-span-2 -mt-0.5 text-[12.5px] text-ink-3">{inPlan ? t('analytics.legend_selected') : t('analytics.legend_other')}</span>}
+                        {selectedIds && <span className="col-span-2 -mt-0.5 text-[13px] text-ink-3">{inPlan ? t('analytics.legend_selected') : t('analytics.legend_other')}</span>}
                     </li>
                 );
             })}

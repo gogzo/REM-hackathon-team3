@@ -14,7 +14,7 @@ export default function ResetPassword({ token, email }) {
 
     return (
         <GuestLayout title={t('auth.reset_title')}>
-            <h1 className="text-[40px] leading-[1.05] font-light tracking-[-0.035em]">{t('auth.reset_title')}</h1>
+            <h1 className="type-h1">{t('auth.reset_title')}</h1>
             <form onSubmit={submit} className="mt-8 grid gap-4" noValidate>
                 <FormField label={t('auth.email')} error={form.errors.email}>
                     {(a) => <input {...a} type="email" autoComplete="username" className="input" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />}

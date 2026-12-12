@@ -30,6 +30,8 @@ class ProjectRequest extends FormRequest
             'actual_return' => [$completed ? 'required' : 'prohibited', 'nullable', 'numeric', 'between:-100,999.99'],
             'completed_at' => [$completed ? 'required' : 'prohibited', 'nullable', 'date'],
             'progress' => ['required', 'integer', 'between:0,100'],
+            // REM has started using the money: investors can no longer move what they put into this project.
+            'funds_in_use' => ['boolean'],
             'image_url' => ['required', 'url:https', 'max:500'],
             'image_credit' => ['nullable', 'string', 'max:255'],
             'description_mk' => ['required', 'string', 'max:5000'],

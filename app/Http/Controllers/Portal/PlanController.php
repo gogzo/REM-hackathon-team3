@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Enums\PlanStatus;
+use App\Enums\ProjectStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\SavePlanRequest;
 use App\Http\Resources\CategoryResource;
 use App\Http\Resources\PlanResource;
+use App\Http\Resources\ProjectResource;
 use App\Models\Category;
+use App\Models\Project;
 use App\Services\Auditor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,10 +23,18 @@ class PlanController extends Controller
 {
     public function edit(Request $request): Response
     {
-        $plan = $request->user()->investmentPlan()->with('allocations.category')->first();
+        $user = $request->user();
+        $plan = $user->investmentPlan()->with(['allocations.category', 'projects.project'])->first();
+        $categories = Category::active()->ordered()->get();
 
         return Inertia::render('Portal/Investments', [
-            'categories' => CategoryResource::collection(Category::active()->ordered()->get()),
+            // Set by REM on the investor's account; the investor only reads it.
+            'capital' => $user->capital,
+            'categories' => CategoryResource::collection($categories),
+            // Step two offers every project that is not completed yet.
+            'projects' => ProjectResource::collection(
+                Project::openForPlans()->whereIn('category_id', $categories->pluck('id'))->orderBy('name')->get()
+            ),
             'plan' => $plan ? PlanResource::make($plan) : null,
         ]);
     }
@@ -40,8 +51,14 @@ class PlanController extends Controller
             Gate::authorize('update', $plan);
         }
 
-        DB::transaction(function () use ($plan, $data, $auditor) {
-            $plan->fill(['capital' => $data['capital']]);
+        $projects = collect($data['projects'] ?? [])
+            ->filter(fn ($p) => $p['amount'] > 0)
+            ->map(fn ($p) => ['project_id' => $p['project_id'], 'amount' => $p['amount']])
+            ->values();
+
+        DB::transaction(function () use ($plan, $data, $projects, $user, $auditor) {
+            // The capital is a snapshot of what REM set on the account when the plan was sent.
+            $plan->fill(['capital' => $user->capital]);
             $plan->forceFill([
                 'status' => PlanStatus::Submitted,
                 'submitted_at' => now(),
@@ -55,9 +72,14 @@ class PlanController extends Controller
                 'percent' => $a['percent'],
             ]));
 
+            // Step two is replaced for active projects only; completed projects stay as history.
+            $plan->projects()->whereHas('project', fn ($q) => $q->where('status', ProjectStatus::Active))->delete();
+            $plan->projects()->createMany($projects);
+
             $auditor->log('plan.submitted', $plan, [
-                'capital' => $data['capital'],
+                'capital' => $user->capital,
                 'allocations' => $data['allocations'],
+                'projects' => $projects->all(),
             ]);
         });
 

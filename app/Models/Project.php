@@ -16,7 +16,7 @@ class Project extends Model
     protected $fillable = [
         'category_id', 'name', 'location_mk', 'location_en', 'status', 'invested', 'target_value',
         'target_return', 'actual_return', 'progress', 'image_url', 'image_credit',
-        'description_mk', 'description_en', 'completed_at',
+        'description_mk', 'description_en', 'completed_at', 'funds_in_use',
     ];
 
     protected function casts(): array
@@ -29,6 +29,7 @@ class Project extends Model
             'actual_return' => 'float',
             'progress' => 'integer',
             'completed_at' => 'datetime',
+            'funds_in_use' => 'boolean',
         ];
     }
 
@@ -40,6 +41,12 @@ class Project extends Model
     public function updates(): HasMany
     {
         return $this->hasMany(ProjectUpdate::class)->orderByDesc('published_at');
+    }
+
+    /** Projects an investor can still choose in the plan's second step. */
+    public function scopeOpenForPlans(Builder $query): void
+    {
+        $query->where('status', ProjectStatus::Active);
     }
 
     public function scopeStatus(Builder $query, ProjectStatus $status): void

@@ -25,6 +25,7 @@ class ProjectResource extends JsonResource
             'target_return' => $this->target_return,
             'actual_return' => $this->actual_return,
             'progress' => $this->progress,
+            'funds_in_use' => $this->funds_in_use,
             'image_url' => $this->image_url,
             'image_credit' => $this->image_credit,
             'description_mk' => $this->description_mk,

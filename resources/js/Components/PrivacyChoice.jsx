@@ -10,14 +10,14 @@ export default function PrivacyChoice({ value, onChange }) {
 
     return (
         <fieldset>
-            <legend className="text-[19px] font-medium tracking-[-0.01em]">{t('profile.privacy')}</legend>
+            <legend className="type-h3">{t('profile.privacy')}</legend>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {options.map((o) => {
                     const checked = value === o.value;
                     return (
                         <label
                             key={String(o.value)}
-                            className={`grid cursor-pointer grid-cols-[22px_1fr] gap-3 border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-champ ${
+                            className={`grid cursor-pointer grid-cols-[22px_1fr] gap-3 border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
                                 checked ? 'border-ink bg-ink text-on-ink' : 'border-line-2 text-ink hover:bg-surface-2'
                             }`}
                         >

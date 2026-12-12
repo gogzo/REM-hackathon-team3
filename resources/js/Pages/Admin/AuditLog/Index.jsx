@@ -21,7 +21,7 @@ export default function AuditLogIndex({ logs, filters, users, actions }) {
             render: (l) =>
                 l.changes ? (
                     <details>
-                        <summary className="cursor-pointer text-champ-ink">{t('admin.audit.show')}</summary>
+                        <summary className="cursor-pointer text-accent-ink">{t('admin.audit.show')}</summary>
                         <pre className="mt-2 max-w-md overflow-x-auto bg-surface-2 p-2 text-xs">{JSON.stringify(l.changes, null, 2)}</pre>
                     </details>
                 ) : (

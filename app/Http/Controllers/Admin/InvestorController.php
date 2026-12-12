@@ -43,10 +43,11 @@ class InvestorController extends Controller
     {
         $data = $request->validated();
         $investor = new User(['name' => $data['name'], 'email' => $data['email'], 'locale' => $data['locale'], 'password' => $data['password']]);
-        $investor->forceFill(['role' => Role::Investor, 'is_active' => true])->save();
+        $investor->forceFill(['role' => Role::Investor, 'is_active' => true, 'capital' => $data['capital']])->save();
 
         $auditor->log('investor.created', $investor, [
-            'name' => $investor->name, 'email' => $investor->email, 'locale' => $investor->locale, 'password' => 'set',
+            'name' => $investor->name, 'email' => $investor->email, 'locale' => $investor->locale,
+            'capital' => $investor->capital, 'password' => 'set',
         ]);
 
         return to_route('admin.investors.index')->with('success', 'admin.saved');
@@ -65,6 +66,7 @@ class InvestorController extends Controller
         $data = $request->validated();
 
         $investor->fill(['name' => $data['name'], 'email' => $data['email'], 'locale' => $data['locale']]);
+        $investor->forceFill(['capital' => $data['capital']]);
         if (! empty($data['password'])) {
             $investor->password = $data['password'];
         }

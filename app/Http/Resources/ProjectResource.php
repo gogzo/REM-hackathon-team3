@@ -22,6 +22,8 @@ class ProjectResource extends JsonResource
             'actual_return' => $this->actual_return,
             'realized_value' => $this->realizedValue(),
             'progress' => $this->progress,
+            'funds_in_use' => $this->funds_in_use,
+            'category_id' => $this->category_id,
             'image_url' => $this->image_url,
             'image_credit' => $this->image_credit,
             'completed_at' => $this->completed_at?->toIso8601String(),

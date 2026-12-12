@@ -15,6 +15,7 @@ class InvestorResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'locale' => $this->locale,
+            'capital' => $this->capital,
             'is_active' => $this->is_active,
             'is_public' => $this->is_public,
             'plan_status' => $this->whenLoaded('investmentPlan', fn () => $this->investmentPlan?->status->value),

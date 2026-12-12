@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ChartPieSliceIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, ChartPieSliceIcon, LockSimpleIcon } from '@phosphor-icons/react';
 import { Link } from '@inertiajs/react';
 import EmptyState from '@/Components/EmptyState';
 import FigureTag from '@/Components/FigureTag';
@@ -18,14 +18,16 @@ const stepState = (status, i) => {
 function Row({ label, children }) {
     return (
         <div className="flex items-baseline gap-3 border-t border-line py-3 first:border-t-0">
-            <dt className="flex-1 text-[15px] text-ink-2">{label}</dt>
-            <dd className="flex flex-col items-end gap-1.5 text-[17px] font-medium tabular-nums">{children}</dd>
+            <dt className="flex-1 text-base text-ink-2">{label}</dt>
+            <dd className="flex flex-col items-end gap-1.5 text-lg font-medium tabular-nums">{children}</dd>
         </div>
     );
 }
 
-export default function Dashboard({ plan, stats, updates }) {
+export default function Dashboard({ plan, capital, stats, updates }) {
     const { t, locale, pick } = useT();
+    const inProjects = (plan?.projects ?? []).filter((p) => p.status === 'active');
+    const notInProjects = Math.max(0, (plan?.total_amount ?? 0) - inProjects.reduce((s, p) => s + p.amount, 0));
     const rooms = [...(plan?.allocations ?? [])].sort((a, b) => a.category_id - b.category_id).map((a) => ({
         id: a.category_id,
         label: pick(a.category, 'short'),
@@ -42,12 +44,12 @@ export default function Dashboard({ plan, stats, updates }) {
                     {plan ? (
                         <>
                             <section aria-labelledby="capital-h">
-                                <h2 id="capital-h" className="text-[13px] font-medium text-ink-3">
+                                <h2 id="capital-h" className="label-caps">
                                     {t('dashboard.capital')}
                                 </h2>
-                                <p className="figure mt-1 text-[clamp(52px,15vw,76px)] leading-[0.95] font-extralight">
-                                    {formatNumber(plan.capital, locale)}
-                                    <span className="ml-[0.12em] font-extralight text-ink-2">€</span>
+                                <p className="figure mt-1 text-[clamp(44px,13vw,64px)] leading-none font-extrabold">
+                                    {formatNumber(capital ?? plan.capital, locale)}
+                                    <span className="ml-[0.12em] font-bold text-ink-2">€</span>
                                 </p>
                                 <p className="mt-2 text-sm text-ink-2">{t('dashboard.capital_note')}</p>
                                 <div className="mt-6 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 border-y border-line py-4">
@@ -61,7 +63,7 @@ export default function Dashboard({ plan, stats, updates }) {
 
                             <section className="mt-10" aria-labelledby="plan-h">
                                 <div className="mb-4 flex items-baseline justify-between gap-3">
-                                    <h2 id="plan-h" className="text-[19px] font-medium tracking-[-0.01em]">
+                                    <h2 id="plan-h" className="type-h3">
                                         {t('dashboard.allocation')}
                                     </h2>
                                     <Link href="/portal/plan" className="link">
@@ -79,6 +81,39 @@ export default function Dashboard({ plan, stats, updates }) {
                                         </li>
                                     ))}
                                 </ul>
+                            </section>
+
+                            <section className="mt-10" aria-labelledby="projects-h">
+                                <div className="mb-2 flex items-baseline justify-between gap-3">
+                                    <h2 id="projects-h" className="type-h3">
+                                        {t('dashboard.projects_title')}
+                                    </h2>
+                                    <Link href="/portal/plan?step=projects" className="link">
+                                        {t('dashboard.projects_edit')} <ArrowRightIcon aria-hidden="true" />
+                                    </Link>
+                                </div>
+                                {inProjects.length === 0 ? (
+                                    <p className="text-base text-ink-2">{t('dashboard.projects_empty')}</p>
+                                ) : (
+                                    <ul>
+                                        {inProjects.map((p) => (
+                                            <li key={p.project_id} className="border-t border-line last:border-b">
+                                                <Link href={`/portal/projects/${p.project_id}`} className="flex min-h-14 items-center gap-3 py-3 hover:bg-surface-2/60">
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className="block font-bold text-ink [overflow-wrap:anywhere]">{p.name}</span>
+                                                        {p.locked && (
+                                                            <span className="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-ink-2">
+                                                                <LockSimpleIcon className="text-accent" aria-hidden="true" /> {t('dashboard.locked')}
+                                                            </span>
+                                                        )}
+                                                    </span>
+                                                    <span className="mono text-lg text-ink">{formatEur(p.amount, locale)}</span>
+                                                </Link>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                                {notInProjects > 0 && <p className="mt-3 text-sm text-ink-2">{t('dashboard.projects_rest', { n: formatEur(notInProjects, locale) })}</p>}
                             </section>
                         </>
                     ) : (
@@ -99,7 +134,7 @@ export default function Dashboard({ plan, stats, updates }) {
                     {plan && (
                         <section aria-labelledby="status-h">
                             <div className="mb-3 flex items-baseline justify-between gap-3">
-                                <h2 id="status-h" className="text-[19px] font-medium tracking-[-0.01em]">
+                                <h2 id="status-h" className="type-h3">
                                     {t('dashboard.status')}
                                 </h2>
                                 <span className={`tag ${plan.status === 'draft' ? 'tag--target' : 'tag--actual'}`}>{t(`plan.status.${plan.status}`)}</span>
@@ -110,8 +145,8 @@ export default function Dashboard({ plan, stats, updates }) {
                                     return (
                                         <li
                                             key={s}
-                                            className={`border-t-2 pt-2.5 text-[12.5px] leading-snug ${
-                                                st === 'done' ? 'border-ink text-ink' : st === 'now' ? 'border-champ font-medium text-ink' : 'border-dashed border-line-2 text-ink-3'
+                                            className={`border-t-2 pt-2.5 text-[13px] leading-snug ${
+                                                st === 'done' ? 'border-ink text-ink' : st === 'now' ? 'border-accent font-medium text-ink' : 'border-dashed border-line-2 text-ink-3'
                                             }`}
                                         >
                                             {t(`dashboard.step.${s}`)}
@@ -124,7 +159,7 @@ export default function Dashboard({ plan, stats, updates }) {
                     )}
 
                     <section aria-labelledby="portfolio-h">
-                        <h2 id="portfolio-h" className="mb-2 text-[19px] font-medium tracking-[-0.01em]">
+                        <h2 id="portfolio-h" className="mb-2 type-h3">
                             {t('dashboard.portfolio')}
                         </h2>
                         <dl>
@@ -140,7 +175,7 @@ export default function Dashboard({ plan, stats, updates }) {
 
                     <section aria-labelledby="activity-h">
                         <div className="mb-2 flex items-baseline justify-between gap-3">
-                            <h2 id="activity-h" className="text-[19px] font-medium tracking-[-0.01em]">
+                            <h2 id="activity-h" className="type-h3">
                                 {t('dashboard.latest_activity')}
                             </h2>
                             <Link href="/portal/projects" className="link">
@@ -158,8 +193,8 @@ export default function Dashboard({ plan, stats, updates }) {
                                                 {formatDayMonth(u.published_at, locale)}
                                             </time>
                                             <span>
-                                                <span className="block text-[15.5px] font-medium text-ink">{u.project.name}</span>
-                                                <span className="mt-0.5 block text-[14.5px] text-ink-2">{pick(u, 'title')}</span>
+                                                <span className="block text-base font-medium text-ink">{u.project.name}</span>
+                                                <span className="mt-0.5 block text-base text-ink-2">{pick(u, 'title')}</span>
                                             </span>
                                         </Link>
                                     </li>

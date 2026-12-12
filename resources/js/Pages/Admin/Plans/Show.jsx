@@ -24,11 +24,11 @@ export default function PlanShow({ plan }) {
 
     return (
         <AdminLayout title={plan.investor.name}>
-            <Link href="/admin/plans" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-champ-ink hover:underline">
+            <Link href="/admin/plans" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-accent-ink hover:underline">
                 <ArrowLeftIcon aria-hidden="true" /> {t('admin.plans.back')}
             </Link>
 
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
                 <div className="space-y-5">
                     <Card>
                         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -44,6 +44,29 @@ export default function PlanShow({ plan }) {
                         </p>
                     </Card>
                     <DataTable columns={columns} rows={plan.allocations.map((a) => ({ ...a, id: a.category.id }))} caption={t('admin.plans.allocation')} />
+                    {plan.projects?.length > 0 ? (
+                        <DataTable
+                            columns={[
+                                { key: 'name', label: t('admin.plans.project'), render: (p) => <span className="font-semibold">{p.name}</span> },
+                                {
+                                    key: 'category',
+                                    label: t('analytics.col.category'),
+                                    render: (p) => pick(plan.allocations.find((a) => a.category.id === p.category_id)?.category ?? {}, 'name') || '—',
+                                },
+                                {
+                                    key: 'state',
+                                    label: t('projects.status'),
+                                    render: (p) =>
+                                        p.status === 'completed' ? t('projects.status.completed') : p.funds_in_use ? t('plan.legend_in_use') : t('plan.project_open'),
+                                },
+                                { key: 'amount', label: t('analytics.col.amount'), align: 'right', render: (p) => <span className="tabular-nums">{formatEur(p.amount, locale)}</span> },
+                            ]}
+                            rows={plan.projects}
+                            caption={t('admin.plans.projects')}
+                        />
+                    ) : (
+                        <p className="text-sm text-ink-2">{t('admin.plans.no_projects')}</p>
+                    )}
                 </div>
 
                 <Card title={t('admin.plans.review')}>

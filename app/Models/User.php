@@ -17,7 +17,8 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * `role`, `is_active` and `public_alias` are never mass assignable: they are set explicitly by trusted code.
+     * `role`, `is_active`, `public_alias` and `capital` are never mass assignable: they are set explicitly by
+     * trusted code. The capital is set by REM administrators only, never by the investor.
      *
      * @var list<string>
      */
@@ -43,6 +44,7 @@ class User extends Authenticatable
             'role' => Role::class,
             'is_public' => 'boolean',
             'is_active' => 'boolean',
+            'capital' => 'integer',
         ];
     }
 

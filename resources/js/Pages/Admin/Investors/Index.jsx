@@ -6,15 +6,17 @@ import DataTable from '@/Components/DataTable';
 import Pagination from '@/Components/Pagination';
 import useT from '@/hooks/useT';
 import AdminLayout from '@/Layouts/AdminLayout';
+import { formatEur } from '@/lib/format';
 
 export default function InvestorsIndex({ investors, filters }) {
-    const { t } = useT();
+    const { t, locale } = useT();
     const [q, setQ] = useState(filters.q);
     const [toggling, setToggling] = useState(null);
 
     const columns = [
         { key: 'name', label: t('profile.name'), render: (i) => <span className="font-medium">{i.name}</span> },
         { key: 'email', label: t('auth.email') },
+        { key: 'capital', label: t('admin.investors.capital'), align: 'right', render: (i) => <span className="tabular-nums">{i.capital ? formatEur(i.capital, locale) : '—'}</span> },
         { key: 'locale', label: t('profile.language'), render: (i) => i.locale.toUpperCase() },
         { key: 'plan', label: t('admin.investors.plan'), render: (i) => (i.plan_status ? t(`plan.status.${i.plan_status}`) : '—') },
         {

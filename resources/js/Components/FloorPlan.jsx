@@ -5,10 +5,21 @@ import { layoutPlan } from '@/lib/floorplan';
  * The allocation drawn as a floor plan: each category is a room sized by its percent.
  * Under 100% leaves an empty lot; over 100% draws the excess past the 100% boundary.
  * `draft` = not sent yet, drawn with dashed walls (line grammar).
+ * Step two divides a room into its projects (`parts`): dashed = planned, solid = money already in use;
+ * what is not given to a project stays open floor.
  *
- * rooms: [{ id, label, percent, amount, pattern }]  (amount is already formatted)
+ * rooms: [{ id, label, percent, amount, pattern, budget?, parts?: [{ id, v, locked }] }]  (amount is already formatted)
  */
-export default function FloorPlan({ rooms, draft = false, mini = false, highlight = null, labels = {}, ariaLabel, className = '' }) {
+function partsOf(room, w, h) {
+    const parts = (room.parts ?? []).filter((p) => p.v > 0);
+    if (!parts.length || w < 12 || h < 12) return [];
+    const used = parts.reduce((s, p) => s + p.v, 0);
+    const rest = Math.max(0, (room.budget ?? used) - used);
+    const items = [...parts, ...(rest > 0 ? [{ id: 'rest', v: rest }] : [])];
+    return layoutPlan(items, 4, 4, w - 8, h - 8).filter((p) => p.id !== 'rest');
+}
+
+export default function FloorPlan({ rooms, draft = false, mini = false, highlight = null, highlightPart = null, labels = {}, ariaLabel, className = '' }) {
     const ref = useRef(null);
     const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -45,6 +56,15 @@ export default function FloorPlan({ rooms, draft = false, mini = false, highligh
                         className={`fp__room ${r.pattern} ${sizeClass} ${highlight === r.id ? 'hl' : ''}`}
                         style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
                     >
+                        {!mini &&
+                            partsOf(r, r.w, r.h).map((p) => (
+                                <span
+                                    key={p.id}
+                                    className={`fp__part ${p.locked ? 'is-locked' : ''} ${highlightPart === p.id ? 'hl' : ''}`}
+                                    style={{ left: p.x, top: p.y, width: p.w, height: p.h }}
+                                    aria-hidden="true"
+                                />
+                            ))}
                         {!mini && (
                             <div className="fp__lbl">
                                 <span className="n">{r.label}</span>

@@ -77,7 +77,7 @@ export default function AdminLayout({ title, actions, children }) {
             <main className="px-4 py-6 lg:ml-[248px] lg:px-10 lg:py-10">
                 <div className="mx-auto max-w-[1120px]">
                     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-                        <h1 className="text-[30px] leading-tight font-normal tracking-[-0.025em] text-ink">{title}</h1>
+                        <h1 className="type-h2 text-ink">{title}</h1>
                         <div className="flex flex-wrap items-center gap-3">
                             {actions}
                             <DemoBadge />

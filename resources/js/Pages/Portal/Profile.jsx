@@ -25,7 +25,7 @@ function Segmented({ label, value, options, onChange }) {
                     type="button"
                     aria-pressed={value === v}
                     onClick={() => onChange(v)}
-                    className={`min-h-11 px-3 text-[15px] transition-colors ${i ? 'border-l border-line-2' : ''} ${value === v ? 'bg-ink font-medium text-on-ink' : 'text-ink-2 hover:bg-surface-2'}`}
+                    className={`min-h-11 px-3 text-base transition-colors ${i ? 'border-l border-line-2' : ''} ${value === v ? 'bg-ink font-medium text-on-ink' : 'text-ink-2 hover:bg-surface-2'}`}
                 >
                     {text}
                 </button>
@@ -112,7 +112,7 @@ export default function Profile({ profile }) {
 
                 <div className="grid gap-10">
                     <section aria-labelledby="theme-h">
-                        <h2 id="theme-h" className="mb-3 text-[19px] font-medium tracking-[-0.01em]">
+                        <h2 id="theme-h" className="mb-3 type-h3">
                             {t('profile.theme')}
                         </h2>
                         <Segmented
@@ -130,7 +130,7 @@ export default function Profile({ profile }) {
                     <PasswordForm />
 
                     <details className="group border-y border-line">
-                        <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between py-3 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
+                        <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between py-3 text-lg font-medium [&::-webkit-details-marker]:hidden">
                             {t('profile.privacy_policy')}
                             <span className="text-ink-3 transition-transform group-open:rotate-45" aria-hidden="true">
                                 +
@@ -143,7 +143,7 @@ export default function Profile({ profile }) {
                         </div>
                     </details>
 
-                    <Link href="/logout" method="post" as="button" className="flex min-h-12 items-center justify-between border-b border-line text-[16px] text-warn lg:hidden">
+                    <Link href="/logout" method="post" as="button" className="flex min-h-12 items-center justify-between border-b border-line text-base text-warn lg:hidden">
                         {t('auth.logout')} <SignOutIcon aria-hidden="true" />
                     </Link>
                 </div>

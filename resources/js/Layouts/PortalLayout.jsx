@@ -4,6 +4,7 @@ import Brand from '@/Components/Brand';
 import Credit from '@/Components/Credit';
 import DemoBadge from '@/Components/DemoBadge';
 import LanguageSwitch from '@/Components/LanguageSwitch';
+import TabBar from '@/Components/TabBar';
 import Toast from '@/Components/Toast';
 import useT from '@/hooks/useT';
 
@@ -50,10 +51,10 @@ export default function PortalLayout({ title, back, children }) {
                                     <Link
                                         href={item.href}
                                         aria-current={active ? 'page' : undefined}
-                                        className={`relative flex min-h-12 items-center gap-3.5 px-3 text-[15px] transition-colors ${active ? 'font-medium text-ink' : 'text-ink-3 hover:text-ink'}`}
+                                        className={`relative flex min-h-12 items-center gap-3.5 px-3 text-base transition-colors ${active ? 'bg-surface-2 font-bold text-ink' : 'font-medium text-ink-3 hover:text-ink'}`}
                                     >
-                                        {active && <span className="absolute inset-y-3 left-0 w-0.5 bg-ink" aria-hidden="true" />}
-                                        <item.icon className="text-[21px]" aria-hidden="true" />
+                                        {active && <span className="absolute inset-y-0 left-0 w-[3px] bg-accent" aria-hidden="true" />}
+                                        <item.icon className={`text-[22px] ${active ? 'text-accent' : ''}`} weight={active ? 'fill' : undefined} aria-hidden="true" />
                                         {t(item.key)}
                                     </Link>
                                 </li>
@@ -93,7 +94,7 @@ export default function PortalLayout({ title, back, children }) {
                     {back}
                     <div className="pb-5">
                         {user?.first_name && !back && <p className="text-sm text-ink-3">{t('portal.welcome', { name: user.first_name })}</p>}
-                        <h1 className="mt-0.5 text-[32px] leading-[1.08] font-normal tracking-[-0.025em] text-balance lg:text-[38px]">{title}</h1>
+                        <h1 className="mt-0.5 type-h1 text-balance">{title}</h1>
                         <DemoBadge className="mt-4 inline-flex" />
                     </div>
                     {children}
@@ -101,27 +102,8 @@ export default function PortalLayout({ title, back, children }) {
                 </main>
             </div>
 
-            {/* Phone tab bar */}
-            <nav aria-label={t('nav.main')} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
-                <ul className="mx-auto grid h-16 max-w-[720px] grid-cols-5">
-                    {PORTAL_NAV.map((item) => {
-                        const active = isActive(url, item);
-                        return (
-                            <li key={item.href}>
-                                <Link
-                                    href={item.href}
-                                    aria-current={active ? 'page' : undefined}
-                                    className={`relative flex h-full flex-col items-center justify-center gap-0.5 text-[11.5px] transition-colors active:bg-surface-2 ${active ? 'font-medium text-ink' : 'text-ink-3'}`}
-                                >
-                                    {active && <span className="absolute -top-px h-0.5 w-7 bg-ink" aria-hidden="true" />}
-                                    <item.icon className="text-[23px]" aria-hidden="true" />
-                                    {t(item.key)}
-                                </Link>
-                            </li>
-                        );
-                    })}
-                </ul>
-            </nav>
+            {/* Phone tab bar: the active tab sits in a pocket of the bar. */}
+            <TabBar items={PORTAL_NAV} isActive={(item) => isActive(url, item)} label={t('nav.main')} t={t} />
         </div>
     );
 }

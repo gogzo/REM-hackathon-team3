@@ -41,7 +41,7 @@ class PlanController extends Controller
         Gate::authorize('view', $plan);
 
         return Inertia::render('Admin/Plans/Show', [
-            'plan' => PlanResource::make($plan->load(['user:id,name,email', 'allocations.category', 'reviewer:id,name'])),
+            'plan' => PlanResource::make($plan->load(['user:id,name,email', 'allocations.category', 'projects.project', 'reviewer:id,name'])),
         ]);
     }
 

@@ -18,8 +18,8 @@ export default function Login() {
 
     return (
         <GuestLayout title={t('auth.login')}>
-            <h1 className="text-[40px] leading-[1.05] font-light tracking-[-0.035em]">{t('auth.login_title')}</h1>
-            <p className="mt-3 max-w-[40ch] text-[15px] text-ink-2">{t('auth.login_intro')}</p>
+            <h1 className="type-h1">{t('auth.login_title')}</h1>
+            <p className="mt-3 max-w-[40ch] text-base text-ink-2">{t('auth.login_intro')}</p>
             {flash?.status && <p className="mt-5 border border-line-2 px-3 py-2 text-sm">{flash.status}</p>}
 
             <form onSubmit={submit} className="mt-8 grid gap-4" noValidate>

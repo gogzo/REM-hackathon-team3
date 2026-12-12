@@ -27,6 +27,7 @@ class PortalPagesTest extends TestCase
         $this->actingAs($this->investor)->get('/portal')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('Portal/Dashboard')
             ->where('plan.capital', 200000)
+            ->where('capital', 200000)
             ->where('plan.weighted_return', 27.2)
             ->where('stats.active', 6)
             ->where('stats.completed', 7)
@@ -38,8 +39,13 @@ class PortalPagesTest extends TestCase
     {
         $this->actingAs($this->investor)->get('/portal/plan')->assertOk()->assertInertia(fn (Assert $page) => $page
             ->component('Portal/Investments')
+            ->where('capital', 200000)
             ->has('categories', 6)
-            ->has('plan.allocations', 4));
+            ->has('projects', 6)
+            ->has('plan.allocations', 4)
+            ->has('plan.projects', 4)
+            // Diamond Residence 18 and Grand River Apartments already use their funds.
+            ->where('plan.locked', fn ($locked) => collect($locked)->sort()->values()->all() === [30000, 40000]));
     }
 
     public function test_projects_tabs_search_and_category_filter(): void

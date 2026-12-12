@@ -17,7 +17,7 @@ export default function GuestLayout({ title, children }) {
             <main className="mx-auto w-full max-w-[560px] px-5 pt-12 pb-8">{children}</main>
             <footer className="border-t border-line-2 pb-[env(safe-area-inset-bottom)]">
                 <div className="h-[200px] text-ink [&>svg]:h-full [&>svg]:w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: sky }} />
-                <p className="px-5 py-3 text-center text-[12.5px] text-ink-3">Built with Brainster Next</p>
+                <p className="px-5 py-3 text-center text-[13px] text-ink-3">Built with Brainster Next</p>
             </footer>
         </div>
     );

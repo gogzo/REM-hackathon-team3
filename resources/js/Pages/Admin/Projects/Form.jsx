@@ -7,13 +7,19 @@ import AdminLayout from '@/Layouts/AdminLayout';
 
 const FIELDS = [
     'category_id', 'name', 'location_mk', 'location_en', 'status', 'invested', 'target_value', 'target_return', 'actual_return',
-    'completed_at', 'progress', 'image_url', 'image_credit', 'description_mk', 'description_en',
+    'completed_at', 'progress', 'image_url', 'image_credit', 'description_mk', 'description_en', 'funds_in_use',
 ];
 
 export default function ProjectForm({ project, categories }) {
     const { t, pick } = useT();
     const initial = Object.fromEntries(FIELDS.map((f) => [f, project?.[f] ?? '']));
-    const form = useForm({ ...initial, status: project?.status ?? 'active', category_id: project?.category_id ?? categories[0]?.id ?? '', progress: project?.progress ?? 0 });
+    const form = useForm({
+        ...initial,
+        status: project?.status ?? 'active',
+        category_id: project?.category_id ?? categories[0]?.id ?? '',
+        progress: project?.progress ?? 0,
+        funds_in_use: project?.funds_in_use ?? false,
+    });
     const completed = form.data.status === 'completed';
 
     const submit = (e) => {
@@ -44,6 +50,12 @@ export default function ProjectForm({ project, categories }) {
                         <Field form={form} name="target_value" type="number" label={t('projects.target_value') + ' (€)'} />
                         <Field form={form} name="target_return" type="number" step="0.1" label={t('projects.target_return') + ' (%)'} />
                         <Field form={form} name="progress" type="number" min="0" max="100" label={t('projects.progress') + ' (%)'} />
+                        {!completed && (
+                            <div className="sm:col-span-2 lg:col-span-3">
+                                <Field form={form} name="funds_in_use" type="checkbox" label={<b className="font-bold">{t('admin.field.funds_in_use')}</b>} />
+                                <p className="-mt-1 ml-8 text-sm text-ink-2">{t('admin.field.funds_in_use_hint')}</p>
+                            </div>
+                        )}
                         {completed && (
                             <>
                                 <Field form={form} name="actual_return" type="number" step="0.1" label={t('projects.actual_return') + ' (%)'} />

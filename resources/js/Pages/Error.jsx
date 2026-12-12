@@ -14,14 +14,14 @@ export default function Error({ status, title, text, home, homeUrl }) {
             </header>
             <main className="mx-auto w-full max-w-[560px] px-5 py-16">
                 <p className="mono text-sm text-ink-3">{status}</p>
-                <h1 className="mt-2 text-[40px] leading-[1.05] font-light tracking-[-0.035em]">{title}</h1>
-                <p className="mt-3 text-[15px] text-ink-2">{text}</p>
+                <h1 className="mt-2 type-h1">{title}</h1>
+                <p className="mt-3 text-base text-ink-2">{text}</p>
                 {/* A plain link (full reload), so the app starts again from a clean state. */}
                 <a href={homeUrl} className="btn-primary mt-8">
                     {home}
                 </a>
             </main>
-            <footer className="border-t border-line px-5 py-4 text-center text-[12.5px] text-ink-3">Built with Brainster Next</footer>
+            <footer className="border-t border-line px-5 py-4 text-center text-[13px] text-ink-3">Built with Brainster Next</footer>
         </div>
     );
 }

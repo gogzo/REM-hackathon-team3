@@ -14,10 +14,10 @@ import { patternFor } from '@/lib/patterns';
 function Row({ label, tag, children, className = '' }) {
     return (
         <div className="flex items-baseline gap-3 border-t border-line py-3 first:border-t-0">
-            <dt className="flex flex-1 flex-wrap items-center gap-2 text-[15px] text-ink-2">
+            <dt className="flex flex-1 flex-wrap items-center gap-2 text-base text-ink-2">
                 {label} {tag && <FigureTag type={tag} />}
             </dt>
-            <dd className={`text-[17px] font-medium tabular-nums ${className}`}>{children}</dd>
+            <dd className={`text-lg font-medium tabular-nums ${className}`}>{children}</dd>
         </div>
     );
 }
@@ -26,7 +26,7 @@ export default function ProjectShow({ project }) {
     const { t, locale, pick } = useT();
     const completed = project.status === 'completed';
     const back = (
-        <Link href={`/portal/projects${completed ? '?status=completed' : ''}`} className="mb-2 inline-flex min-h-11 items-center gap-2 text-[15px] text-ink-2 hover:text-ink">
+        <Link href={`/portal/projects${completed ? '?status=completed' : ''}`} className="mb-2 inline-flex min-h-11 items-center gap-2 text-base text-ink-2 hover:text-ink">
             <ArrowLeftIcon aria-hidden="true" /> {t('projects.back')}
         </Link>
     );
@@ -54,12 +54,12 @@ export default function ProjectShow({ project }) {
                             <span className="mono">{project.progress}%</span>
                         </figcaption>
                     </figure>
-                    {pick(project, 'description') && <p className="max-w-[62ch] text-[16px] leading-relaxed text-ink">{pick(project, 'description')}</p>}
+                    {pick(project, 'description') && <p className="max-w-[62ch] text-base leading-relaxed text-ink">{pick(project, 'description')}</p>}
                 </div>
 
                 <div className="grid gap-12">
                     <section aria-labelledby="figures-h">
-                        <h2 id="figures-h" className="mb-2 text-[19px] font-medium tracking-[-0.01em]">
+                        <h2 id="figures-h" className="mb-2 type-h3">
                             {t('projects.figures')}
                         </h2>
                         <dl>
@@ -95,7 +95,7 @@ export default function ProjectShow({ project }) {
                     </section>
 
                     <section aria-labelledby="timeline-h">
-                        <h2 id="timeline-h" className="mb-2 text-[19px] font-medium tracking-[-0.01em]">
+                        <h2 id="timeline-h" className="mb-2 type-h3">
                             {t('projects.timeline')}
                         </h2>
                         {project.updates.length === 0 ? (
@@ -108,8 +108,8 @@ export default function ProjectShow({ project }) {
                                             {formatDayMonth(u.published_at, locale)}
                                         </time>
                                         <div>
-                                            <p className="text-[15.5px] font-medium text-ink">{pick(u, 'title')}</p>
-                                            {pick(u, 'body') && <p className="mt-0.5 text-[14.5px] text-ink-2">{pick(u, 'body')}</p>}
+                                            <p className="text-base font-medium text-ink">{pick(u, 'title')}</p>
+                                            {pick(u, 'body') && <p className="mt-0.5 text-base text-ink-2">{pick(u, 'body')}</p>}
                                         </div>
                                     </li>
                                 ))}

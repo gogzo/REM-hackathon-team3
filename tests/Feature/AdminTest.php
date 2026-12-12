@@ -120,11 +120,12 @@ class AdminTest extends TestCase
     public function test_create_and_disable_an_investor(): void
     {
         $this->actingAs($this->admin)->post('/admin/investors', [
-            'name' => 'Нов Инвеститор', 'email' => 'new@rem.test', 'locale' => 'en', 'password' => 'temporary-123',
+            'name' => 'Нов Инвеститор', 'email' => 'new@rem.test', 'locale' => 'en', 'password' => 'temporary-123', 'capital' => 75000,
         ])->assertRedirect('/admin/investors');
 
         $investor = User::where('email', 'new@rem.test')->first();
         $this->assertTrue($investor->isInvestor());
+        $this->assertSame(75000, $investor->capital);
         $this->assertSame('en', $investor->locale);
         $this->assertNotNull($investor->public_alias);
 

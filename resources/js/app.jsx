@@ -22,5 +22,5 @@ createInertiaApp({
             </IconContext.Provider>,
         );
     },
-    progress: { color: '#9A8050' },
+    progress: { color: '#C8102E' },
 });

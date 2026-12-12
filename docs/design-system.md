@@ -25,21 +25,26 @@ Every performance figure carries one of the four tags (`Components/FigureTag.jsx
 
 Semantic colours switch with the theme (light by default, dark via `prefers-color-scheme` or the Profile setting, stored per device in `localStorage`):
 
+The palette is the team's (12.12.2026): white `#FFFFFF`, porcelain `#EDEDED`, REM red `#C8102E`, gray `#5A5A5A`, black `#222222`.
+
 | Utility | Light | Dark | Use |
 |---|---|---|---|
-| `bg-bg` | `#F0EEE7` | `#08111F` | page |
-| `bg-surface` | `#F8F7F3` | `#0F1A2C` | inputs, bars, sheets |
-| `text-ink` | `#0C1829` | `#ECE9E1` | text, lines, primary button |
-| `text-ink-2` | `#3B4656` | `#B9BEC8` | secondary text |
-| `text-ink-3` | `#59626F` | `#939BA8` | labels, meta |
-| `text-champ` | `#9A8050` | `#CDB78E` | focus ring, active marker, slider cap |
-| `text-pos` | `#17634A` | `#63C79F` | actual results, "sent" |
-| `text-warn` | `#A23F1B` | `#EE8A63` | over 100%, errors |
+| `bg-bg` | `#FFFFFF` | `#161616` | page, the active tab's pocket |
+| `bg-surface` | `#FFFFFF` | `#222222` | inputs, docks, sheets |
+| `bg-surface-2` | `#EDEDED` | `#2E2E2E` | secondary sections, tab bar, active sidebar item |
+| `text-ink` | `#222222` | `#F4F4F4` | text, lines |
+| `text-ink-2` | `#5A5A5A` | `#C4C4C4` | secondary text |
+| `text-ink-3` | `#6B6B6B` | `#A6A6A6` | labels, meta |
+| `bg-cta` | `#C8102E` | `#C8102E` | primary button, active step, switch on |
+| `text-accent` | `#C8102E` | `#FF5A6E` | active state (tab icon, sidebar marker), focus ring, slider cap, locks |
+| `text-pos` | `#17694A` | `#4CC38A` | actual results, "sent" |
+| `text-warn` | `#C8102E` | `#FF6B7D` | over 100%, over budget, errors |
 
-Contrast on the page background: ink 15:1, ink-2 8:1, ink-3 5.3:1, pos 6.2:1, warn 5.5:1; champagne 3.2:1 (non-text only). The admin area is always light (`data-theme="light"` on its layout). The old palette names (`navy-*`, `ivory-*`, ...) still exist and are mapped onto the new colours.
+Contrast on white: ink 15.9:1, ink-2 6.9:1, ink-3 5.3:1 (4.5:1 on porcelain), red 5.9:1, pos 6.4:1. White on the red button 5.9:1. The admin area is always light (`data-theme="light"` on its layout). The old palette names (`navy-*`, `ivory-*`, ...) still exist and are mapped onto the new colours.
 
-- **Type:** Geologica (Cyrillic-native) for everything, light weights for big numbers; Martian Mono only for numbers, codes and dates. Loaded from fonts.bunny.net.
-- **Shape:** everything is square (all `--radius-*` are 0). Only people (avatars, `rounded-full`) are round.
+- **Type:** Manrope (Cyrillic) for everything, from fonts.bunny.net. Scale from the developer handoff: `type-h1` 40/64 px (800), `type-h2` 32/44 px (700), `type-h3` 24/28 px (700), body 16 px, labels 13/14 px (`label-caps`), mobile/desktop. Big numbers are bold with tabular figures (`figure`, `mono`).
+- **Shape:** everything is square (all `--radius-*` are 0), lines 1 to 2 px, no shadows. Round: people (avatars) and the active tab's pocket.
+- **Tab bar (phone):** porcelain bar; the active tab sits in a white pocket cut into it, drawn as one continuous line (`Components/TabBar.jsx`). The pocket slides from the previous tab; reduced motion turns that off.
 - **Icons:** Phosphor, Light weight, one family (`IconContext` in `app.jsx`).
 - **Category patterns:** `lib/patterns.js` maps a category slug to its hatch (`pat-rental`, `pat-renovation`, ...); categories added later get a stable one from the cycle.
 - **Motion:** 150 to 200 ms, ease-out, only as feedback. `prefers-reduced-motion` turns it off.
@@ -50,7 +55,10 @@ Contrast on the page background: ink 15:1, ink-2 8:1, ink-3 5.3:1, pos 6.2:1, wa
 |---|---|
 | `FloorPlan` | Binary, order-preserving treemap (`lib/floorplan.js`): rooms keep their order (category order) everywhere. `draft` = dashed walls; `mini` = 14 px strip. |
 | `AllocationCard` | Switch ("In plan"), the exact percent as a number input, a ruler slider in 5% steps, and − / + buttons so dragging is never the only way (WCAG 2.5.7). |
-| `PlanDock` | Phone: pinned above the tab bar, with the mini plan while the big plan is off screen, the status message (with "Show" when over 100%) and the send button. Desktop: part of the sticky left column. |
+| `PlanDock` | Phone: pinned above the tab bar, with the mini plan while the big plan is off screen and the status message (with "Show" when over 100%). Step 1 ends in "Next step: projects", step 2 in the send button. Desktop: part of the sticky left column. |
+| `PlanSteps` | The plan's two steps (categories, projects). Step 2 opens once step 1 adds up to 100%. |
+| `ProjectSplit` | Step 2: per chosen category, its projects that are not completed, with an amount (typed, − / +, "Rest"). Money already in use shows a lock and cannot go below its amount. In the floor plan, projects are drawn as partitions: dashed = planned, solid = in use. |
+| `CapitalDisplay` | The capital REM set on the account, read-only. |
 | `ProgressBar` | Solid to the value, dashed to the end. No filled track. |
 | `PrivacyChoice` | The chosen option is fully inverted. |
 | `ProjectImage` | Credit under the photo; falls back to the drawing. |

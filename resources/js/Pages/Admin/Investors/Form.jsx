@@ -6,7 +6,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 
 export default function InvestorForm({ investor }) {
     const { t } = useT();
-    const form = useForm({ name: investor?.name ?? '', email: investor?.email ?? '', locale: investor?.locale ?? 'mk', password: '' });
+    const form = useForm({ name: investor?.name ?? '', email: investor?.email ?? '', locale: investor?.locale ?? 'mk', capital: investor?.capital ?? '', password: '' });
 
     const submit = (e) => {
         e.preventDefault();
@@ -23,6 +23,16 @@ export default function InvestorForm({ investor }) {
                         <option value="mk">Македонски</option>
                         <option value="en">English</option>
                     </Field>
+                    <Field
+                        form={form}
+                        name="capital"
+                        type="number"
+                        min="1000"
+                        step="1000"
+                        inputMode="numeric"
+                        label={t('admin.investors.capital')}
+                        hint={t('admin.investors.capital_hint')}
+                    />
                     <Field
                         form={form}
                         name="password"
