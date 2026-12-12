@@ -1,18 +1,17 @@
+import { InfoIcon } from '@phosphor-icons/react';
 import { usePage } from '@inertiajs/react';
 import useT from '@/hooks/useT';
 
-/** Shown whenever PORTAL_DEMO is on: every figure in the portal is seeded demo data. */
-export default function DemoBadge({ onLight = false, className = '' }) {
+/** Shown whenever PORTAL_DEMO is on. Hatched, because hatching means "simulated". */
+export default function DemoBadge({ className = '' }) {
     const { demo } = usePage().props;
     const { t } = useT();
     if (!demo) return null;
 
     return (
-        <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold tracking-[0.14em] uppercase ${onLight ? 'border-champagne-500 text-champagne-700' : 'border-champagne-400/60 text-champagne-400'} ${className}`}
-        >
-            <span className={`size-1.5 rounded-full ${onLight ? 'bg-champagne-500' : 'bg-champagne-400'}`} aria-hidden="true" />
-            {t('demo.badge')}
-        </span>
+        <p className={`hatch-sim flex items-center gap-2 border border-line-2 px-2.5 py-1.5 text-[13px] text-ink-2 ${className}`}>
+            <InfoIcon className="shrink-0" aria-hidden="true" />
+            <span>{t('demo.badge')}</span>
+        </p>
     );
 }

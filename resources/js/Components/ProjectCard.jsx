@@ -1,70 +1,66 @@
+import { MapPinIcon } from '@phosphor-icons/react';
 import { Link } from '@inertiajs/react';
-import { ChevronRight, MapPin } from 'lucide-react';
-import FigureTag from '@/Components/FigureTag';
 import ProgressBar from '@/Components/ProgressBar';
 import ProjectImage from '@/Components/ProjectImage';
-import ProjectStatusPill from '@/Components/ProjectStatusPill';
 import useT from '@/hooks/useT';
-import { formatEur, formatPct } from '@/lib/format';
+import { formatDate, formatEur, formatPct } from '@/lib/format';
+import { patternFor } from '@/lib/patterns';
 
+/** The whole card is the link (the title link stretches over it), so a tap anywhere opens the project. */
 export default function ProjectCard({ project }) {
     const { t, locale, pick } = useT();
     const completed = project.status === 'completed';
+    const ret = completed ? project.actual_return : project.target_return;
 
     return (
-        // The whole card is the link (the title link stretches over it), so a tap anywhere opens the project.
-        <article className="relative flex flex-col overflow-hidden rounded-2xl border border-ivory-200 bg-white transition-shadow focus-within:ring-2 focus-within:ring-champagne-500 hover:shadow-[0_8px_30px_rgba(11,20,36,0.08)]">
-            <div className="relative">
-                <ProjectImage project={project} className="aspect-[16/9] sm:aspect-[16/10]" />
-                <div className="absolute top-3 left-3 flex flex-wrap gap-2">
-                    <ProjectStatusPill status={project.status} />
-                    <span className="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-navy-900">{pick(project.category, 'short')}</span>
+        <article className="group relative flex flex-col">
+            <ProjectImage project={project} className="aspect-[16/10] border border-line" />
+            <p className="mt-2 flex items-center gap-2 text-[13.5px] text-ink-2">
+                <span className={`swatch ${patternFor(project.category)}`} aria-hidden="true" />
+                {pick(project.category, 'short')}
+                <span className={`tag ml-auto ${completed ? 'tag--actual' : 'tag--target'}`}>{t(`projects.status.${project.status}`)}</span>
+            </p>
+            <h2 className="mt-1.5 text-[19px] leading-snug font-medium tracking-[-0.01em] text-ink">
+                <Link href={`/portal/projects/${project.id}`} className="outline-none after:absolute after:inset-0 after:content-[''] group-hover:underline group-hover:decoration-line-2 group-hover:underline-offset-4 focus-visible:underline">
+                    {project.name}
+                </Link>
+            </h2>
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-ink-3">
+                <MapPinIcon aria-hidden="true" />
+                {pick(project, 'location')}
+            </p>
+
+            <dl className="mt-3 grid grid-cols-3 gap-3">
+                <div>
+                    <dt className="min-h-[2.6em] text-[13px] leading-tight text-ink-3">{t('projects.invested')}</dt>
+                    <dd className="mt-1 text-[15px] font-medium tabular-nums">{formatEur(project.invested, locale)}</dd>
                 </div>
-            </div>
-            <div className="flex flex-1 flex-col p-4 sm:p-5">
-                <p className="flex items-center gap-2 text-sm">
-                    <span className="text-navy-600">{completed ? t('projects.achieved') : t('projects.target')}</span>
-                    <span className={`font-semibold tabular-nums ${completed ? 'text-emerald-700' : 'text-navy-900'}`}>
-                        {formatPct(completed ? project.actual_return : project.target_return)}
-                    </span>
-                    <FigureTag type={completed ? 'actual' : 'target'} />
-                </p>
-                <h2 className="mt-2 font-display text-xl font-semibold text-navy-900 sm:text-2xl">
-                    <Link href={`/portal/projects/${project.id}`} className="outline-none after:absolute after:inset-0 after:content-['']">
-                        {project.name}
-                    </Link>
-                </h2>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-navy-600">
-                    <MapPin className="size-4" aria-hidden="true" />
-                    {pick(project, 'location')}
-                </p>
+                <div>
+                    <dt className="min-h-[2.6em] text-[13px] leading-tight text-ink-3">{completed ? t('projects.realized_value') : t('projects.target_value')}</dt>
+                    <dd className="mt-1 text-[15px] font-medium tabular-nums">{formatEur(completed ? project.realized_value : project.target_value, locale)}</dd>
+                </div>
+                <div>
+                    <dt className="min-h-[2.6em] text-[13px] leading-tight text-ink-3">{completed ? t('projects.actual_return') : t('projects.target_return')}</dt>
+                    <dd className={`mt-1 text-[15px] font-medium tabular-nums ${completed && ret > 0 ? 'text-pos' : 'text-ink'}`}>
+                        <span className={completed ? 'k-actual' : 'k-target'}>{formatPct(ret)}</span>
+                        <span className="sr-only"> ({t(completed ? 'figure.actual' : 'figure.target')})</span>
+                    </dd>
+                </div>
+            </dl>
 
-                <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-ivory-200 pt-3 text-sm sm:mt-4 sm:pt-4">
-                    <div>
-                        <dt className="text-xs text-navy-600">{t('projects.invested')}</dt>
-                        <dd className="mt-0.5 font-medium tabular-nums">{formatEur(project.invested, locale)}</dd>
-                    </div>
-                    <div>
-                        <dt className="flex items-center gap-1.5 text-xs text-navy-600">
-                            {completed ? t('projects.realized_value') : t('projects.target_value')}
-                            <FigureTag type={completed ? 'actual' : 'target'} />
-                        </dt>
-                        <dd className="mt-0.5 font-medium tabular-nums">{formatEur(completed ? project.realized_value : project.target_value, locale)}</dd>
-                    </div>
-                </dl>
-
-                <div className="mt-4">
-                    <div className="flex justify-between text-xs text-navy-600">
-                        <span>{t('projects.progress')}</span>
+            {completed ? (
+                <p className="mt-3 text-sm text-ink-2">
+                    {t('projects.completed_at')} {formatDate(project.completed_at, locale)}
+                </p>
+            ) : (
+                <div className="mt-3">
+                    <div className="flex justify-between text-sm">
+                        <span className="text-ink-2">{t('projects.progress')}</span>
                         <span className="tabular-nums">{project.progress}%</span>
                     </div>
-                    <ProgressBar value={project.progress} tone="champagne" label={t('projects.progress')} className="mt-1.5" />
+                    <ProgressBar value={project.progress} label={t('projects.progress')} className="mt-1.5" />
                 </div>
-
-                <p className="mt-4 flex items-center justify-end gap-1 text-sm font-medium text-champagne-700" aria-hidden="true">
-                    {t('projects.details')} <ChevronRight className="size-4" />
-                </p>
-            </div>
+            )}
         </article>
     );
 }

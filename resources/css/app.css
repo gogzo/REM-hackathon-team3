@@ -4,46 +4,599 @@
 @source '../views';
 @source '../js';
 
+/*
+ * REM INVEST · "Нацрт" design system
+ * The investor's capital is drawn like an architectural plan. Line grammar, used everywhere:
+ *   solid line  = actual / sent / built
+ *   dashed line = target / planned / not sent yet
+ *   outline     = historical
+ *   hatching    = simulated, or over the limit (diagonal hatching means nothing else)
+ * Shape rule: everything is square. Only people (avatars) are round.
+ * Green is used only for actual results. Targets and averages stay in ink.
+ */
+
+/* Legacy palette names, still used by the admin pages, mapped onto the new palette. */
 @theme {
-  --color-navy-950: #0B1424;  --color-navy-900: #111C2E;  --color-navy-800: #1A2740;  --color-navy-600: #34445F;
-  --color-ivory-50: #FBF8F2;  --color-ivory-100: #F5F0E6;  --color-ivory-200: #E9E1D2;
-  --color-champagne-400: #C9B37E;  --color-champagne-500: #B39A5E;  --color-champagne-700: #7D6A3D;
-  --color-emerald-600: #1F7A5A;  --color-emerald-700: #17604A;
-  /* Positive figures on navy backgrounds, where emerald-600 would fail AA contrast. */
-  --color-emerald-300: #7FD1AE;
-  /* Muted red, used only for negative figures and validation errors. */
-  --color-loss-600: #A33A3A;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Cormorant Garamond", Georgia, serif;
+    --color-navy-950: #08111f;
+    --color-navy-900: #0c1829;
+    --color-navy-800: #1a2740;
+    --color-navy-600: #3b4656;
+    --color-ivory-50: #f0eee7;
+    --color-ivory-100: #e7e4da;
+    --color-ivory-200: #d6d2c6;
+    --color-champagne-400: #cdb78e;
+    --color-champagne-500: #9a8050;
+    --color-champagne-700: #6f5b33;
+    --color-emerald-300: #63c79f;
+    --color-emerald-600: #17634a;
+    --color-emerald-700: #17634a;
+    --color-loss-600: #a23f1b;
+
+    --font-sans: 'Geologica', 'Segoe UI', system-ui, sans-serif;
+    --font-display: 'Geologica', 'Segoe UI', system-ui, sans-serif;
+    --font-mono: 'Martian Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+    /* Square everywhere. rounded-full (avatars) is not affected. */
+    --radius-xs: 0px;
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --radius-2xl: 0px;
+    --radius-3xl: 0px;
+    --radius-4xl: 0px;
+
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Semantic tokens: these switch with the theme. */
+@theme inline {
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-ink: var(--ink);
+    --color-ink-2: var(--ink-2);
+    --color-ink-3: var(--ink-3);
+    --color-line: var(--line);
+    --color-line-2: var(--line-2);
+    --color-on-ink: var(--on-ink);
+    --color-champ: var(--champ);
+    --color-champ-ink: var(--champ-ink);
+    --color-pos: var(--pos);
+    --color-warn: var(--warn);
+}
+
+/* Light: ivory paper, midnight ink. Contrast on --bg: ink 15:1, ink-2 8:1, ink-3 5.3:1, pos 6.2:1, warn 5.5:1, champ 3.2:1 (non-text). */
+:root,
+[data-theme='light'] {
+    --bg: #f0eee7;
+    --surface: #f8f7f3;
+    --surface-2: #e5e2d8;
+    --ink: #0c1829;
+    --ink-2: #3b4656;
+    --ink-3: #59626f;
+    --line: rgb(12 24 41 / 0.16);
+    --line-2: rgb(12 24 41 / 0.32);
+    --pat: rgb(12 24 41 / 0.16);
+    --on-ink: #f4f2ec;
+    --champ: #9a8050;
+    --champ-ink: #6f5b33;
+    --pos: #17634a;
+    --warn: #a23f1b;
+    --warn-soft: rgb(162 63 27 / 0.55);
+    --scrim: rgb(12 24 41 / 0.5);
+    color-scheme: light;
+}
+
+[data-theme='dark'] {
+    --bg: #08111f;
+    --surface: #0f1a2c;
+    --surface-2: #172438;
+    --ink: #ece9e1;
+    --ink-2: #b9bec8;
+    --ink-3: #939ba8;
+    --line: rgb(236 233 225 / 0.14);
+    --line-2: rgb(236 233 225 / 0.3);
+    --pat: rgb(236 233 225 / 0.14);
+    --on-ink: #08111f;
+    --champ: #cdb78e;
+    --champ-ink: #d8c49d;
+    --pos: #63c79f;
+    --warn: #ee8a63;
+    --warn-soft: rgb(238 138 99 / 0.6);
+    --scrim: rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        --bg: #08111f;
+        --surface: #0f1a2c;
+        --surface-2: #172438;
+        --ink: #ece9e1;
+        --ink-2: #b9bec8;
+        --ink-3: #939ba8;
+        --line: rgb(236 233 225 / 0.14);
+        --line-2: rgb(236 233 225 / 0.3);
+        --pat: rgb(236 233 225 / 0.14);
+        --on-ink: #08111f;
+        --champ: #cdb78e;
+        --champ-ink: #d8c49d;
+        --pos: #63c79f;
+        --warn: #ee8a63;
+        --warn-soft: rgb(238 138 99 / 0.6);
+        --scrim: rgb(0 0 0 / 0.6);
+        color-scheme: dark;
+    }
 }
 
 @layer base {
-  :focus-visible {
-    outline: 2px solid var(--color-champagne-500);
-    outline-offset: 2px;
-  }
-  input[type='range'] {
-    accent-color: var(--color-navy-900);
-  }
+    html {
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-text-size-adjust: 100%;
+    }
+    body {
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+    }
+    :focus-visible {
+        outline: 2px solid var(--champ);
+        outline-offset: 2px;
+    }
+    input[type='search']::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+        background:
+            linear-gradient(45deg, transparent 46%, var(--ink-2) 46% 54%, transparent 54%),
+            linear-gradient(-45deg, transparent 46%, var(--ink-2) 46% 54%, transparent 54%);
+    }
 }
 
 @layer components {
-  .btn-primary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-sm font-medium text-ivory-50 transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:bg-navy-600/50;
-  }
-  .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-navy-900 px-6 text-sm font-medium text-navy-900 transition-colors hover:bg-ivory-100;
-  }
-  .btn-danger {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-loss-600 px-6 text-sm font-medium text-white hover:bg-loss-600/90;
-  }
-  .label-caps {
-    @apply text-[11px] font-semibold tracking-[0.14em] uppercase text-champagne-700;
-  }
-  .input {
-    @apply block min-h-11 w-full rounded-xl border border-ivory-200 bg-white px-3 text-sm text-navy-900 placeholder:text-navy-600/60 focus:border-champagne-500 focus:ring-2 focus:ring-champagne-400/40 focus:outline-none;
-  }
-  .figure {
-    @apply font-display lining-nums tabular-nums;
-  }
+    /* Buttons: square, ink. A disabled primary button is drawn dashed (not available yet). */
+    .btn-primary {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 border border-ink bg-ink px-6 text-[15px] font-medium whitespace-nowrap text-on-ink transition-[transform,background-color,color] duration-150 active:scale-[0.985] disabled:cursor-not-allowed disabled:border-dashed disabled:border-line-2 disabled:bg-transparent disabled:text-ink-3 disabled:active:scale-100;
+    }
+    .btn-secondary {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 border border-ink bg-transparent px-6 text-[15px] font-medium whitespace-nowrap text-ink transition-[transform,background-color] duration-150 hover:bg-surface-2 active:scale-[0.985] disabled:cursor-not-allowed disabled:border-line-2 disabled:text-ink-3;
+    }
+    .btn-quiet {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 border border-line-2 bg-transparent px-4 text-sm font-medium text-ink transition-colors duration-150 hover:bg-surface-2;
+    }
+    .btn-danger {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 border border-warn bg-warn px-6 text-[15px] font-medium text-white transition-colors duration-150 hover:opacity-90;
+    }
+    .link {
+        @apply inline-flex min-h-11 items-center gap-1.5 font-medium text-ink underline decoration-line-2 underline-offset-4 transition-opacity hover:decoration-ink active:opacity-60;
+    }
+    .label-caps {
+        @apply text-[13px] font-medium text-ink-3;
+    }
+    .input {
+        @apply block min-h-12 w-full border border-line-2 bg-surface px-3.5 text-base text-ink transition-colors placeholder:text-ink-3 focus:border-ink focus:shadow-[inset_0_-2px_0_var(--champ)] focus:outline-none aria-[invalid=true]:border-warn;
+    }
+    select.input {
+        @apply appearance-none bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-9;
+        background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(-45deg, transparent 50%, var(--ink-2) 50%);
+        background-size: 5px 5px, 5px 5px;
+        background-position: right 18px center, right 13px center;
+    }
+    .figure {
+        @apply font-light tracking-[-0.03em] lining-nums tabular-nums;
+    }
+    .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Data-kind tags: the text says it, the line shape repeats it. */
+    .tag {
+        @apply inline-flex h-[22px] items-center gap-1.5 border border-line-2 px-1.5 text-[11px] whitespace-nowrap text-ink-2;
+        font-family: var(--font-mono);
+        letter-spacing: 0.01em;
+    }
+    .tag::before {
+        content: '';
+        flex: none;
+    }
+    .tag--actual {
+        border-color: var(--ink-2);
+    }
+    .tag--actual::before {
+        width: 7px;
+        height: 7px;
+        background: currentColor;
+    }
+    .tag--historical::before {
+        width: 7px;
+        height: 7px;
+        border: 1px solid currentColor;
+    }
+    .tag--target {
+        border-style: dashed;
+        border-color: var(--ink-2);
+    }
+    .tag--target::before {
+        width: 9px;
+        border-top: 1.5px dashed currentColor;
+    }
+    .tag--simulated {
+        background: repeating-linear-gradient(135deg, var(--pat) 0 1px, transparent 1px 5px);
+    }
+
+    /* The number itself carries the grammar: dashed underline = target, solid = actual. */
+    .k-target {
+        text-decoration: underline dashed;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 6px;
+    }
+    .k-actual {
+        text-decoration: underline solid;
+        text-decoration-thickness: 1.5px;
+        text-underline-offset: 6px;
+    }
+
+    /* Category "materials": one hatch per category, so colour is never the only cue. No diagonals. */
+    .pat-rental {
+        background-image: repeating-linear-gradient(0deg, var(--pat) 0 1px, transparent 1px 7px);
+    }
+    .pat-renovation {
+        background-image: conic-gradient(var(--pat) 0 25%, transparent 0 100%);
+        background-size: 8px 8px;
+    }
+    .pat-stocks {
+        background-image: radial-gradient(var(--pat) 1.1px, transparent 1.5px);
+        background-size: 7px 7px;
+    }
+    .pat-business {
+        background-image: linear-gradient(var(--pat) 1px, transparent 1px), linear-gradient(90deg, var(--pat) 1px, transparent 1px);
+        background-size: 16px 6px;
+    }
+    .pat-construction {
+        background-image: linear-gradient(var(--pat) 1px, transparent 1px), linear-gradient(90deg, var(--pat) 1px, transparent 1px);
+        background-size: 9px 9px;
+    }
+    .pat-furnishing {
+        background-image: repeating-linear-gradient(90deg, var(--pat) 0 1px, transparent 1px 7px);
+    }
+    .swatch {
+        @apply inline-block size-3.5 flex-none border border-ink-2;
+        --pat: var(--line-2);
+    }
+    .hatch-sim {
+        background: repeating-linear-gradient(135deg, var(--pat) 0 1px, transparent 1px 7px);
+    }
+
+    /* Progress as line grammar: solid to the value, dashed to 100. No filled background track. */
+    .line-progress {
+        position: relative;
+        height: 10px;
+    }
+    .line-progress::before {
+        content: '';
+        position: absolute;
+        inset: 4px 0 auto 0;
+        border-top: 2px dashed var(--line-2);
+    }
+    .line-progress > span {
+        position: absolute;
+        left: 0;
+        top: 3px;
+        height: 4px;
+        background: var(--ink);
+        transition: width 200ms var(--ease-out);
+    }
+    .line-progress > span::after {
+        content: '';
+        position: absolute;
+        right: -1px;
+        top: -4px;
+        width: 2px;
+        height: 12px;
+        background: var(--ink);
+    }
+    .line-progress[data-tone='over'] > span {
+        background: var(--warn);
+    }
+    .line-progress[data-tone='over'] > span::after {
+        background: var(--warn);
+    }
+
+    /* ---------- Floor plan (the allocation) ---------- */
+    .fp {
+        position: relative;
+        width: 100%;
+        height: 232px;
+        border: 3px solid var(--ink);
+        background: var(--surface);
+    }
+    .fp--mini {
+        height: 14px;
+        border-width: 1.5px;
+        overflow: hidden;
+    }
+    .fp.is-draft {
+        border-style: dashed;
+    }
+    .fp__room {
+        position: absolute;
+        border: 1px solid var(--ink);
+        transition:
+            left 200ms var(--ease-out),
+            top 200ms var(--ease-out),
+            width 200ms var(--ease-out),
+            height 200ms var(--ease-out),
+            background-color 200ms;
+    }
+    .fp.is-draft .fp__room {
+        border-style: dashed;
+    }
+    .fp--mini .fp__room {
+        border-width: 0.5px;
+    }
+    .fp__room.hl {
+        background-color: color-mix(in srgb, var(--champ) 24%, transparent);
+    }
+    .fp__lbl {
+        position: absolute;
+        inset: 8px 8px auto 8px;
+        display: grid;
+        gap: 1px;
+        justify-items: start;
+        pointer-events: none;
+    }
+    .fp__lbl > * {
+        background: var(--surface);
+        padding-right: 4px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .fp__lbl .n {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.25;
+    }
+    .fp__lbl .p {
+        font-size: 24px;
+        font-weight: 300;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+    }
+    .fp__lbl .e {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--ink-2);
+    }
+    .fp__room.s .fp__lbl .n,
+    .fp__room.s .fp__lbl .e {
+        display: none;
+    }
+    .fp__room.s .fp__lbl .p {
+        font-size: 15px;
+    }
+    .fp__room.xs .fp__lbl {
+        display: none;
+    }
+    .fp__free {
+        position: absolute;
+        inset: 0 0 0 auto;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        background: var(--bg);
+        outline: 1.5px dashed var(--ink-3);
+        outline-offset: -7px;
+    }
+    .fp__free span,
+    .fp__over span {
+        font-size: 12.5px;
+        line-height: 1.3;
+        text-align: center;
+        background: var(--surface);
+        padding: 2px 6px;
+    }
+    .fp__free span {
+        color: var(--ink-2);
+    }
+    .fp__over {
+        position: absolute;
+        inset: 0 0 0 auto;
+        border-left: 2px solid var(--warn);
+        background: repeating-linear-gradient(135deg, var(--warn-soft) 0 1.5px, transparent 1.5px 7px);
+    }
+    .fp__over span {
+        position: absolute;
+        right: 8px;
+        bottom: 8px;
+        color: var(--warn);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .fp--mini .fp__lbl,
+    .fp--mini .fp__free span,
+    .fp--mini .fp__over span {
+        display: none;
+    }
+    .fp--mini .fp__over {
+        border-left-width: 1.5px;
+    }
+    .fp__empty {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        text-align: center;
+        color: var(--ink-3);
+        font-size: 14px;
+    }
+
+    /* ---------- Ruler slider: ticks every 5%, majors every 25% ---------- */
+    .ruler {
+        position: relative;
+        height: 44px;
+    }
+    .ruler__ticks {
+        position: absolute;
+        inset: auto 11px 8px 11px;
+        height: 14px;
+        pointer-events: none;
+        background:
+            linear-gradient(to right, var(--line-2) 1px, transparent 1px) 0 100% / calc(100% / 20) 7px repeat-x,
+            linear-gradient(to right, var(--ink-3) 1px, transparent 1px) 0 100% / calc(100% / 4) 14px repeat-x;
+        border-right: 1px solid var(--ink-3);
+    }
+    .ruler__fill {
+        position: absolute;
+        left: 11px;
+        bottom: 8px;
+        height: 3px;
+        pointer-events: none;
+        width: calc((100% - 22px) * var(--p, 0) / 100);
+        background: var(--ink);
+    }
+    .ruler input[type='range'] {
+        -webkit-appearance: none;
+        appearance: none;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 44px;
+        margin: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+    .ruler input[type='range']:focus {
+        outline: none;
+    }
+    .ruler input[type='range']::-webkit-slider-runnable-track {
+        height: 44px;
+        background: transparent;
+    }
+    .ruler input[type='range']::-moz-range-track {
+        height: 44px;
+        background: transparent;
+    }
+    .ruler input[type='range']::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 22px;
+        height: 44px;
+        border: 0;
+        background:
+            linear-gradient(var(--ink), var(--ink)) center 6px / 3px 30px no-repeat,
+            linear-gradient(var(--champ), var(--champ)) center 4px / 13px 5px no-repeat;
+    }
+    .ruler input[type='range']::-moz-range-thumb {
+        width: 22px;
+        height: 44px;
+        border: 0;
+        border-radius: 0;
+        background:
+            linear-gradient(var(--ink), var(--ink)) center 6px / 3px 30px no-repeat,
+            linear-gradient(var(--champ), var(--champ)) center 4px / 13px 5px no-repeat;
+    }
+    .ruler input[type='range']:focus-visible::-webkit-slider-thumb {
+        outline: 2px solid var(--champ);
+    }
+
+    /* Square switch: hollow knob = off, filled track = on. */
+    .switch {
+        @apply inline-flex min-h-11 cursor-pointer items-center gap-2 pl-2 text-[13px] text-ink-3;
+    }
+    .switch .track {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        border: 1px solid var(--ink-2);
+        transition: background-color 200ms var(--ease-out);
+    }
+    .switch .track::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border: 1.5px solid var(--ink-2);
+        transition: transform 200ms var(--ease-out);
+    }
+    .switch input:checked ~ .track {
+        background: var(--ink);
+        border-color: var(--ink);
+    }
+    .switch input:checked ~ .track::after {
+        transform: translateX(18px);
+        background: var(--on-ink);
+        border-color: var(--on-ink);
+    }
+    .switch:has(input:checked) {
+        color: var(--ink);
+    }
+    .switch:has(input:focus-visible) .track {
+        outline: 2px solid var(--champ);
+        outline-offset: 2px;
+    }
+
+    /* ---------- Elevation drawings ---------- */
+    .elev .s {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.15;
+        vector-effect: non-scaling-stroke;
+    }
+    .elev .t {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 0.7;
+        vector-effect: non-scaling-stroke;
+        opacity: 0.45;
+    }
+    .elev .gl {
+        fill: currentColor;
+        fill-opacity: 0.07;
+        stroke: currentColor;
+        stroke-width: 0.8;
+        vector-effect: non-scaling-stroke;
+    }
+    .elev .g {
+        stroke: currentColor;
+        stroke-width: 2;
+        vector-effect: non-scaling-stroke;
+    }
+    .elev .plan {
+        opacity: 0.42;
+    }
+    .elev .plan .s,
+    .elev .plan .t,
+    .elev .plan .gl {
+        stroke-dasharray: 3 3;
+        fill: none;
+    }
+    .elev .lvl {
+        stroke: var(--champ);
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+    }
+    .elev .lvl-t {
+        fill: var(--champ-ink);
+        font-family: var(--font-mono);
+        font-size: 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+        scroll-behavior: auto !important;
+    }
 }

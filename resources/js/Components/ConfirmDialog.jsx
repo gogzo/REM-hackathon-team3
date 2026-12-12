@@ -19,12 +19,12 @@ export default function ConfirmDialog({ open, title, text, confirmLabel, onConfi
             ref={ref}
             onCancel={(e) => (e.preventDefault(), onCancel())}
             aria-labelledby={titleId}
-            className="m-auto w-[min(92vw,420px)] rounded-2xl border border-ivory-200 bg-white p-6 text-navy-900 shadow-xl backdrop:bg-navy-950/50"
+            className="m-auto w-[min(92vw,420px)] border border-line bg-surface p-6 text-ink backdrop:bg-navy-950/50"
         >
-            <h2 id={titleId} className="font-display text-2xl font-semibold">
+            <h2 id={titleId} className=" text-2xl font-semibold">
                 {title}
             </h2>
-            {text && <p className="mt-2 text-sm text-navy-600">{text}</p>}
+            {text && <p className="mt-2 text-sm text-ink-2">{text}</p>}
             <div className="mt-6 flex justify-end gap-3">
                 <button type="button" onClick={onCancel} className="btn-secondary" autoFocus>
                     {t('common.cancel')}

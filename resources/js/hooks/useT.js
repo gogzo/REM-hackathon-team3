@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { useCallback } from 'react';
+import { setFormatLocale } from '@/lib/format';
 
 /**
  * Translation hook. Strings come from lang/{locale}.json, shared by HandleInertiaRequests.
@@ -7,6 +8,7 @@ import { useCallback } from 'react';
  */
 export default function useT() {
     const { translations = {}, locale = 'mk' } = usePage().props;
+    setFormatLocale(locale);
 
     const t = useCallback(
         (key, params = {}) => {

@@ -15,9 +15,9 @@ export default function PlansIndex({ plans, filters }) {
             key: 'investor',
             label: t('admin.plans.investor'),
             render: (p) => (
-                <Link href={`/admin/plans/${p.id}`} className="font-medium text-navy-900 underline-offset-4 hover:underline">
+                <Link href={`/admin/plans/${p.id}`} className="font-medium text-ink underline-offset-4 hover:underline">
                     {p.investor.name}
-                    <span className="block text-xs font-normal text-navy-600">{p.investor.email}</span>
+                    <span className="block text-xs font-normal text-ink-2">{p.investor.email}</span>
                 </Link>
             ),
         },
@@ -25,7 +25,7 @@ export default function PlansIndex({ plans, filters }) {
         {
             key: 'allocation', wide: true,
             label: t('admin.plans.allocation'),
-            className: 'text-navy-600',
+            className: 'text-ink-2',
             render: (p) => p.allocations.map((a) => `${pick(a.category, 'short')} ${a.percent}%`).join(' · '),
         },
         { key: 'submitted', label: t('admin.plans.submitted'), render: (p) => formatDate(p.submitted_at, locale) },

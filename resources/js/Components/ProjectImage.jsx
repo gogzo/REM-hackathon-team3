@@ -1,20 +1,28 @@
-/** Project photo with its credit tag (demo images are royalty-free Unsplash photos). */
+import { useState } from 'react';
+import Elevation from '@/Components/Elevation';
+
+/** Project photo, credit under it (not on it). If there is no photo or it fails to load, the technical drawing stands in. */
 export default function ProjectImage({ project, className = 'aspect-[16/10]', eager = false }) {
+    const [failed, setFailed] = useState(!project.image_url);
+
     return (
-        <div className={`relative overflow-hidden bg-ivory-200 ${className}`}>
-            <img
-                src={project.image_url}
-                alt=""
-                loading={eager ? 'eager' : 'lazy'}
-                decoding="async"
-                referrerPolicy="no-referrer"
-                className="size-full object-cover"
-            />
-            {project.image_credit && (
-                <span className="absolute right-2 bottom-2 rounded bg-navy-950/70 px-1.5 py-0.5 text-[10px] text-ivory-50">
-                    {project.image_credit}
-                </span>
-            )}
-        </div>
+        <figure>
+            <div className={`relative overflow-hidden bg-surface ${className}`}>
+                {failed ? (
+                    <Elevation project={project} label={project.name} className="size-full [&>svg]:size-full" />
+                ) : (
+                    <img
+                        src={project.image_url}
+                        alt=""
+                        loading={eager ? 'eager' : 'lazy'}
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        onError={() => setFailed(true)}
+                        className="size-full object-cover"
+                    />
+                )}
+            </div>
+            {project.image_credit && !failed && <figcaption className="mt-1 text-right text-[11px] text-ink-3">{project.image_credit}</figcaption>}
+        </figure>
     );
 }

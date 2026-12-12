@@ -6,7 +6,7 @@ export default function StatusFilter({ path, value, options, labelKey }) {
     const { t } = useT();
     return (
         <label className="flex items-center gap-2 text-sm">
-            <span className="text-navy-600">{t('admin.filter_status')}</span>
+            <span className="text-ink-2">{t('admin.filter_status')}</span>
             <select
                 className="input w-auto"
                 value={value}

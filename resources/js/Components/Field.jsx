@@ -11,9 +11,9 @@ export default function Field({ form, name, label, as = 'input', type = 'text', 
     if (type === 'checkbox') {
         return (
             <label className={`flex min-h-11 items-center gap-3 text-sm ${className ?? ''}`}>
-                <input type="checkbox" checked={!!form.data[name]} onChange={onChange} className="size-5 accent-navy-900" {...rest} />
+                <input type="checkbox" checked={!!form.data[name]} onChange={onChange} className="size-5 accent-[var(--ink)]" {...rest} />
                 {label}
-                {form.errors[name] && <span className="text-loss-600">{form.errors[name]}</span>}
+                {form.errors[name] && <span className="text-warn">{form.errors[name]}</span>}
             </label>
         );
     }

@@ -1,8 +1,12 @@
 import '../css/app.css';
 import { createInertiaApp } from '@inertiajs/react';
+import { IconContext } from '@phosphor-icons/react';
 import { createRoot } from 'react-dom/client';
 
 const pages = import.meta.glob('./Pages/**/*.jsx');
+
+// One icon family, one weight, everywhere.
+const ICONS = { weight: 'light', size: '1.25em', mirrored: false };
 
 createInertiaApp({
     title: (title) => (title ? `${title} · REM INVEST` : 'REM INVEST'),
@@ -12,7 +16,11 @@ createInertiaApp({
         return page();
     },
     setup({ el, App, props }) {
-        createRoot(el).render(<App {...props} />);
+        createRoot(el).render(
+            <IconContext.Provider value={ICONS}>
+                <App {...props} />
+            </IconContext.Provider>,
+        );
     },
-    progress: { color: '#C9B37E' },
+    progress: { color: '#9A8050' },
 });

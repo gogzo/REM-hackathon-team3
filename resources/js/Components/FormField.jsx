@@ -7,17 +7,17 @@ export default function FormField({ label, error, hint, children, className = ''
 
     return (
         <div className={className}>
-            <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-navy-900">
+            <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-ink">
                 {label}
             </label>
             {children({ id, 'aria-invalid': error ? true : undefined, 'aria-describedby': describedBy })}
             {hint && (
-                <p id={`${id}-hint`} className="mt-1 text-xs text-navy-600">
+                <p id={`${id}-hint`} className="mt-1 text-xs text-ink-2">
                     {hint}
                 </p>
             )}
             {error && (
-                <p id={`${id}-error`} className="mt-1 text-sm text-loss-600">
+                <p id={`${id}-error`} className="mt-1 text-sm text-warn">
                     {error}
                 </p>
             )}

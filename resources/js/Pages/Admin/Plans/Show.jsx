@@ -1,5 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { ArrowLeftIcon, CheckCircleIcon } from '@phosphor-icons/react';
 import Card from '@/Components/Card';
 import DataTable from '@/Components/DataTable';
 import Field from '@/Components/Field';
@@ -24,8 +24,8 @@ export default function PlanShow({ plan }) {
 
     return (
         <AdminLayout title={plan.investor.name}>
-            <Link href="/admin/plans" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-champagne-700 hover:underline">
-                <ArrowLeft className="size-4" aria-hidden="true" /> {t('admin.plans.back')}
+            <Link href="/admin/plans" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm text-champ-ink hover:underline">
+                <ArrowLeftIcon aria-hidden="true" /> {t('admin.plans.back')}
             </Link>
 
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -33,13 +33,13 @@ export default function PlanShow({ plan }) {
                     <Card>
                         <div className="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                                <p className="text-sm text-navy-600">{plan.investor.email}</p>
+                                <p className="text-sm text-ink-2">{plan.investor.email}</p>
                                 <p className="figure mt-2 text-4xl">{formatEur(plan.capital, locale)}</p>
                             </div>
                             <PlanStatusChip plan={plan} />
                         </div>
-                        <p className="mt-4 flex items-center gap-2 text-sm text-navy-600">
-                            {t('dashboard.avg_return')}: <span className="font-semibold text-emerald-700">{formatPct(plan.weighted_return)}</span>
+                        <p className="mt-4 flex items-center gap-2 text-sm text-ink-2">
+                            {t('dashboard.avg_return')}: <span className="font-semibold text-pos">{formatPct(plan.weighted_return)}</span>
                             <FigureTag type="simulated" />
                         </p>
                     </Card>
@@ -48,8 +48,8 @@ export default function PlanShow({ plan }) {
 
                 <Card title={t('admin.plans.review')}>
                     {reviewed && (
-                        <p className="mb-4 flex gap-2 rounded-xl bg-emerald-600/10 p-3 text-sm text-emerald-700">
-                            <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+                        <p className="mb-4 flex gap-2 bg-pos/10 p-3 text-sm text-pos">
+                            <CheckCircleIcon className="shrink-0" aria-hidden="true" />
                             {t('admin.plans.reviewed_by', { name: plan.reviewer ?? '—', date: formatDate(plan.reviewed_at, locale) })}
                         </p>
                     )}

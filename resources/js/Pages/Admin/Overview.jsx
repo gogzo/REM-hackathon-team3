@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@phosphor-icons/react';
 import StatTile from '@/Components/StatTile';
 import useT from '@/hooks/useT';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -17,7 +17,7 @@ export default function Overview({ counts }) {
             </div>
             {counts.plans_awaiting_review > 0 && (
                 <Link href="/admin/plans?status=submitted" className="btn-primary mt-6">
-                    {t('admin.overview.review_plans')} <ArrowRight className="size-4" aria-hidden="true" />
+                    {t('admin.overview.review_plans')} <ArrowRightIcon aria-hidden="true" />
                 </Link>
             )}
         </AdminLayout>

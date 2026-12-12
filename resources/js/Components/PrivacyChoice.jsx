@@ -1,37 +1,34 @@
-import { EyeOff, Eye } from 'lucide-react';
 import useT from '@/hooks/useT';
 
-/** Two radio cards: anonymous or visible to other investors. */
+/** Anonymous or named. The chosen option is fully inverted, so the choice reads at a glance. */
 export default function PrivacyChoice({ value, onChange }) {
     const { t } = useT();
     const options = [
-        { value: false, icon: EyeOff, title: t('profile.anonymous_choice'), text: t('profile.anonymous_desc') },
-        { value: true, icon: Eye, title: t('profile.public_choice'), text: t('profile.public_desc') },
+        { value: false, title: t('profile.anonymous_choice'), text: t('profile.anonymous_desc') },
+        { value: true, title: t('profile.public_choice'), text: t('profile.public_desc') },
     ];
 
     return (
         <fieldset>
-            <legend className="font-display text-xl font-semibold">{t('profile.privacy')}</legend>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <legend className="text-[19px] font-medium tracking-[-0.01em]">{t('profile.privacy')}</legend>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {options.map((o) => {
                     const checked = value === o.value;
                     return (
                         <label
                             key={String(o.value)}
-                            className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-champagne-500 ${
-                                checked ? 'border-navy-900 bg-ivory-50' : 'border-ivory-200 bg-white'
+                            className={`grid cursor-pointer grid-cols-[22px_1fr] gap-3 border p-4 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-champ ${
+                                checked ? 'border-ink bg-ink text-on-ink' : 'border-line-2 text-ink hover:bg-surface-2'
                             }`}
                         >
                             <input type="radio" name="privacy" className="sr-only" checked={checked} onChange={() => onChange(o.value)} />
-                            <o.icon className={`mt-0.5 size-5 shrink-0 ${checked ? 'text-navy-900' : 'text-navy-600'}`} aria-hidden="true" />
-                            <span>
-                                <span className="block font-medium text-navy-900">{o.title}</span>
-                                <span className="mt-1 block text-sm text-navy-600">{o.text}</span>
+                            <span className={`mt-0.5 grid size-5 place-items-center border ${checked ? 'border-on-ink' : 'border-ink-2'}`} aria-hidden="true">
+                                {checked && <span className="size-2.5 bg-on-ink" />}
                             </span>
-                            <span
-                                className={`ml-auto size-5 shrink-0 rounded-full border-2 ${checked ? 'border-navy-900 bg-navy-900 shadow-[inset_0_0_0_3px_white]' : 'border-ivory-200'}`}
-                                aria-hidden="true"
-                            />
+                            <span>
+                                <span className="block font-medium">{o.title}</span>
+                                <span className={`mt-0.5 block text-sm ${checked ? 'opacity-80' : 'text-ink-2'}`}>{o.text}</span>
+                            </span>
                         </label>
                     );
                 })}

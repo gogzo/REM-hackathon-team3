@@ -1,33 +1,33 @@
-import CategoryIcon from '@/Components/CategoryIcon';
-import FigureTag from '@/Components/FigureTag';
-import ProgressBar from '@/Components/ProgressBar';
 import useT from '@/hooks/useT';
 import { formatPct } from '@/lib/format';
+import { patternFor } from '@/lib/patterns';
 
-/** One row per category: icon, short name, historical return and a thin bar (scaled to the highest return). */
-export default function CategoryReturnList({ categories }) {
-    const { pick } = useT();
+/** One row per category: material swatch, name, historical return and a bar (no filled track, ink, not green). */
+export default function CategoryReturnList({ categories, selectedIds }) {
+    const { t, pick } = useT();
     const max = Math.max(...categories.map((c) => c.historical_return), 1);
 
     return (
-        <ul className="space-y-4">
-            {categories.map((c) => (
-                <li key={c.id} className="flex items-center gap-3">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ivory-100 text-navy-800">
-                        <CategoryIcon name={c.icon} className="size-4" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2 text-sm">
-                            <span className="truncate text-navy-900">{pick(c, 'short')}</span>
-                            <span className="flex items-center gap-2">
-                                <FigureTag type="historical" />
-                                <span className="font-semibold tabular-nums text-emerald-700">{formatPct(c.historical_return)}</span>
-                            </span>
-                        </div>
-                        <ProgressBar value={c.historical_return} max={max} tone="emerald" label={pick(c, 'short')} className="mt-2" />
-                    </div>
-                </li>
-            ))}
+        <ul className="grid gap-4">
+            {categories.map((c) => {
+                const inPlan = !selectedIds || selectedIds.has(c.id);
+                return (
+                    <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-1.5">
+                        <span className={`flex items-center gap-2.5 text-[15px] ${inPlan ? 'font-medium text-ink' : 'text-ink-3'}`}>
+                            <span className={`swatch ${patternFor(c)}`} aria-hidden="true" />
+                            <span className="truncate">{pick(c, 'short')}</span>
+                        </span>
+                        <span className="mono text-sm">{formatPct(c.historical_return)}</span>
+                        <span className="relative col-span-2 h-3.5" aria-hidden="true">
+                            <span
+                                className={`absolute inset-y-0 left-0 border ${inPlan ? `border-ink ${patternFor(c)}` : 'border-line-2'}`}
+                                style={{ width: `${(c.historical_return / max) * 100}%` }}
+                            />
+                        </span>
+                        {selectedIds && <span className="col-span-2 -mt-0.5 text-[12.5px] text-ink-3">{inPlan ? t('analytics.legend_selected') : t('analytics.legend_other')}</span>}
+                    </li>
+                );
+            })}
         </ul>
     );
 }

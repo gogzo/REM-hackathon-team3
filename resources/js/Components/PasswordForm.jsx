@@ -1,5 +1,4 @@
 import { useForm } from '@inertiajs/react';
-import Card from '@/Components/Card';
 import FormField from '@/Components/FormField';
 import useT from '@/hooks/useT';
 
@@ -19,15 +18,18 @@ export default function PasswordForm() {
     );
 
     return (
-        <Card title={t('profile.change_password')}>
-            <form onSubmit={submit} className="space-y-4" noValidate>
+        <section aria-labelledby="pw-h">
+            <h2 id="pw-h" className="mb-3 text-[19px] font-medium tracking-[-0.01em]">
+                {t('profile.change_password')}
+            </h2>
+            <form onSubmit={submit} className="grid gap-4" noValidate>
                 {field('current_password', t('profile.current_password'), 'current-password')}
                 {field('password', t('profile.new_password'), 'new-password')}
                 {field('password_confirmation', t('auth.confirm_password'), 'new-password')}
-                <button type="submit" disabled={form.processing} className="btn-secondary">
+                <button type="submit" disabled={form.processing} className="btn-secondary justify-self-start">
                     {t('profile.change_password')}
                 </button>
             </form>
-        </Card>
+        </section>
     );
 }

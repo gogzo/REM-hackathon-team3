@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import ConfirmDialog from '@/Components/ConfirmDialog';
 import DataTable from '@/Components/DataTable';
@@ -20,7 +20,7 @@ export default function InvestorsIndex({ investors, filters }) {
         {
             key: 'active',
             label: t('admin.investors.access'),
-            render: (i) => <span className={i.is_active ? 'text-emerald-700' : 'text-loss-600'}>{i.is_active ? t('admin.investors.enabled') : t('admin.investors.disabled')}</span>,
+            render: (i) => <span className={i.is_active ? 'text-pos' : 'text-warn'}>{i.is_active ? t('admin.investors.enabled') : t('admin.investors.disabled')}</span>,
         },
         {
             key: 'actions',
@@ -44,7 +44,7 @@ export default function InvestorsIndex({ investors, filters }) {
             title={t('admin.nav.investors')}
             actions={
                 <Link href="/admin/investors/create" className="btn-primary">
-                    <Plus className="size-4" aria-hidden="true" /> {t('admin.investors.new')}
+                    <PlusIcon aria-hidden="true" /> {t('admin.investors.new')}
                 </Link>
             }
         >

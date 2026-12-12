@@ -1,29 +1,43 @@
-import FormField from '@/Components/FormField';
+import { useId } from 'react';
 import useT from '@/hooks/useT';
 import { formatNumber } from '@/lib/format';
 
-/** Whole euros, shown with thousands separators ("200.000") while typing. */
+/** The number is the interface: whole euros, grouped while typing ("200.000"). */
 export default function CapitalInput({ value, onChange, error }) {
     const { t, locale } = useT();
+    const id = useId();
+    const describedBy = [error && `${id}-error`, `${id}-hint`].filter(Boolean).join(' ');
 
     return (
-        <FormField label={t('plan.capital_label')} error={error} hint={t('plan.capital_hint')}>
-            {(a) => (
-                <div className="relative">
-                    <input
-                        {...a}
-                        type="text"
-                        inputMode="numeric"
-                        autoComplete="off"
-                        value={value ? formatNumber(value, locale) : ''}
-                        onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, '').slice(0, 9)) || 0)}
-                        className="input pr-10 font-display text-2xl lining-nums tabular-nums"
-                    />
-                    <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-lg text-navy-600" aria-hidden="true">
-                        €
-                    </span>
-                </div>
+        <div>
+            <label htmlFor={id} className="block text-sm font-medium text-ink">
+                {t('plan.capital_label')}
+            </label>
+            <div className={`mt-1 flex items-baseline gap-2.5 border-b-2 pb-2 transition-colors focus-within:border-champ ${error ? 'border-warn' : 'border-ink'}`}>
+                <input
+                    id={id}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder="0"
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={describedBy}
+                    value={value ? formatNumber(value, locale) : ''}
+                    onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, '').slice(0, 9)) || 0)}
+                    className="figure w-full min-w-0 flex-1 bg-transparent text-[44px] leading-tight text-ink outline-none placeholder:text-ink-3"
+                />
+                <span className="text-[28px] font-light text-ink-2" aria-hidden="true">
+                    €
+                </span>
+            </div>
+            <p id={`${id}-hint`} className="mt-1.5 text-[13px] text-ink-3">
+                {t('plan.capital_hint')}
+            </p>
+            {error && (
+                <p id={`${id}-error`} className="mt-1 text-sm text-warn">
+                    {error}
+                </p>
             )}
-        </FormField>
+        </div>
     );
 }

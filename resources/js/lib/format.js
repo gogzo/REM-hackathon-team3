@@ -23,11 +23,30 @@ export function formatEur(n, locale = 'mk') {
     }).format(Number(n) || 0);
 }
 
-/** Signed percentage with one decimal: "+18.4%". */
-export function formatPct(n, { signed = true } = {}) {
+// The interface language, kept in step by useT(), so formatPct() needs no locale argument at every call site.
+let CURRENT = 'mk';
+export const setFormatLocale = (locale) => {
+    CURRENT = locale === 'en' ? 'en' : 'mk';
+};
+
+/** Signed percentage with one decimal, with the right decimal mark: mk "+18,4%", en "+18.4%". */
+export function formatPct(n, { signed = true, locale = CURRENT } = {}) {
     const value = Number(n) || 0;
     const sign = signed && value > 0 ? '+' : value < 0 ? '−' : '';
-    return `${sign}${Math.abs(value).toFixed(1)}%`;
+    const digits = Math.abs(value).toFixed(1);
+    return `${sign}${locale === 'en' ? digits : digits.replace('.', ',')}%`;
+}
+
+const MONTHS = {
+    mk: ['јан', 'фев', 'мар', 'апр', 'мај', 'јун', 'јул', 'авг', 'сеп', 'окт', 'ное', 'дек'],
+    en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+};
+
+/** Day and short month for timelines: mk "12 дек", en "12 Dec". Own names, because Chrome has no Macedonian month data. */
+export function formatDayMonth(iso, locale = CURRENT) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return `${d.getDate()} ${(MONTHS[locale] ?? MONTHS.mk)[d.getMonth()]}`;
 }
 
 export function formatNumber(n, locale = 'mk') {

@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '@phosphor-icons/react';
 import DataTable from '@/Components/DataTable';
 import DeleteButton from '@/Components/DeleteButton';
 import Pagination from '@/Components/Pagination';
@@ -19,7 +19,7 @@ export default function ProjectsIndex({ projects, filters }) {
             render: (p) => (
                 <Link href={`/admin/projects/${p.id}/edit`} className="font-medium underline-offset-4 hover:underline">
                     {p.name}
-                    <span className="block text-xs font-normal text-navy-600">{pick(p, 'location')}</span>
+                    <span className="block text-xs font-normal text-ink-2">{pick(p, 'location')}</span>
                 </Link>
             ),
         },
@@ -48,7 +48,7 @@ export default function ProjectsIndex({ projects, filters }) {
                 <>
                     <StatusFilter path="/admin/projects" value={filters.status} options={['active', 'completed']} labelKey="projects.status" />
                     <Link href="/admin/projects/create" className="btn-primary">
-                        <Plus className="size-4" aria-hidden="true" /> {t('admin.projects.new')}
+                        <PlusIcon aria-hidden="true" /> {t('admin.projects.new')}
                     </Link>
                 </>
             }

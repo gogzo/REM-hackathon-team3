@@ -13,7 +13,7 @@ export default function AuditLogIndex({ logs, filters, users, actions }) {
     const columns = [
         { key: 'time', label: t('admin.audit.time'), className: 'whitespace-nowrap', render: (l) => time(l.created_at) },
         { key: 'user', label: t('admin.audit.user'), render: (l) => l.user?.name ?? '—' },
-        { key: 'action', label: t('admin.audit.action'), render: (l) => <code className="rounded bg-ivory-100 px-1.5 py-0.5 text-xs">{l.action}</code> },
+        { key: 'action', label: t('admin.audit.action'), render: (l) => <code className="rounded bg-surface-2 px-1.5 py-0.5 text-xs">{l.action}</code> },
         { key: 'subject', label: t('admin.audit.subject'), render: (l) => l.subject ?? '—' },
         {
             key: 'changes', wide: true,
@@ -21,21 +21,21 @@ export default function AuditLogIndex({ logs, filters, users, actions }) {
             render: (l) =>
                 l.changes ? (
                     <details>
-                        <summary className="cursor-pointer text-champagne-700">{t('admin.audit.show')}</summary>
-                        <pre className="mt-2 max-w-md overflow-x-auto rounded-lg bg-ivory-50 p-2 text-xs">{JSON.stringify(l.changes, null, 2)}</pre>
+                        <summary className="cursor-pointer text-champ-ink">{t('admin.audit.show')}</summary>
+                        <pre className="mt-2 max-w-md overflow-x-auto bg-surface-2 p-2 text-xs">{JSON.stringify(l.changes, null, 2)}</pre>
                     </details>
                 ) : (
                     '—'
                 ),
         },
-        { key: 'ip', label: 'IP', className: 'text-navy-600' },
+        { key: 'ip', label: 'IP', className: 'text-ink-2' },
     ];
 
     return (
         <AdminLayout title={t('admin.nav.audit')}>
             <div className="mb-4 flex flex-wrap gap-3">
                 <label className="flex items-center gap-2 text-sm">
-                    <span className="text-navy-600">{t('admin.audit.user')}</span>
+                    <span className="text-ink-2">{t('admin.audit.user')}</span>
                     <select className="input w-auto" value={filters.user} onChange={(e) => filter('user', e.target.value)}>
                         <option value="">{t('admin.all')}</option>
                         {users.map((u) => (
@@ -44,7 +44,7 @@ export default function AuditLogIndex({ logs, filters, users, actions }) {
                     </select>
                 </label>
                 <label className="flex items-center gap-2 text-sm">
-                    <span className="text-navy-600">{t('admin.audit.action')}</span>
+                    <span className="text-ink-2">{t('admin.audit.action')}</span>
                     <select className="input w-auto" value={filters.action} onChange={(e) => filter('action', e.target.value)}>
                         <option value="">{t('admin.all')}</option>
                         {actions.map((a) => (

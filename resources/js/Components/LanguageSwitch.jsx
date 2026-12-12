@@ -1,26 +1,23 @@
 import { router } from '@inertiajs/react';
 import useT from '@/hooks/useT';
 
-/** MK / EN toggle. Saved to users.locale, or to the session for guests. */
-export default function LanguageSwitch({ tone = 'dark' }) {
+/** MK / EN. Saved to users.locale, or to the session for guests. */
+export default function LanguageSwitch({ className = '' }) {
     const { t, locale } = useT();
-    const base = tone === 'dark' ? 'border-ivory-50/20 text-ivory-100' : 'border-ivory-200 text-navy-900';
-    const active = tone === 'dark' ? 'bg-champagne-400 text-navy-950' : 'bg-navy-900 text-ivory-50';
-
     const change = (code) => {
         if (code !== locale) router.post('/locale', { locale: code }, { preserveScroll: true });
     };
 
     return (
-        <div role="group" aria-label={t('locale.label')} className={`inline-flex rounded-full border p-0.5 text-xs font-semibold ${base}`}>
-            {['mk', 'en'].map((code) => (
+        <div role="group" aria-label={t('locale.label')} className={`inline-grid grid-cols-2 border border-line-2 text-xs font-medium ${className}`}>
+            {['mk', 'en'].map((code, i) => (
                 <button
                     key={code}
                     type="button"
                     onClick={() => change(code)}
                     aria-pressed={code === locale}
                     lang={code}
-                    className={`min-h-9 min-w-11 rounded-full px-2.5 uppercase ${code === locale ? active : ''}`}
+                    className={`min-h-10 min-w-11 px-2.5 uppercase transition-colors ${i ? 'border-l border-line-2' : ''} ${code === locale ? 'bg-ink text-on-ink' : 'text-ink-2 hover:bg-surface-2'}`}
                 >
                     {code}
                 </button>

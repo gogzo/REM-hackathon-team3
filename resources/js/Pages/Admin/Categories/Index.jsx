@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { PlusIcon } from '@phosphor-icons/react';
 import CategoryIcon from '@/Components/CategoryIcon';
 import DataTable from '@/Components/DataTable';
 import DeleteButton from '@/Components/DeleteButton';
@@ -20,10 +20,10 @@ export default function CategoriesIndex({ categories }) {
             label: t('analytics.col.category'),
             render: (c) => (
                 <span className="flex items-center gap-2">
-                    <CategoryIcon name={c.icon} className="size-4 text-navy-600" />
+                    <CategoryIcon name={c.icon} className="size-4 text-ink-2" />
                     <span>
                         {c.name_mk}
-                        <span className="block text-xs text-navy-600">{c.name_en}</span>
+                        <span className="block text-xs text-ink-2">{c.name_en}</span>
                     </span>
                 </span>
             ),
@@ -49,7 +49,7 @@ export default function CategoriesIndex({ categories }) {
             title={t('admin.nav.categories')}
             actions={
                 <Link href="/admin/categories/create" className="btn-primary">
-                    <Plus className="size-4" aria-hidden="true" /> {t('admin.categories.new')}
+                    <PlusIcon aria-hidden="true" /> {t('admin.categories.new')}
                 </Link>
             }
         >

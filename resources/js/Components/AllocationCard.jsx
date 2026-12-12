@@ -1,58 +1,49 @@
+import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import { useId } from 'react';
 import CategoryIcon from '@/Components/CategoryIcon';
-import FigureTag from '@/Components/FigureTag';
 import useT from '@/hooks/useT';
 import { formatEur, formatPct } from '@/lib/format';
+import { patternFor } from '@/lib/patterns';
 
-/** One category on the Investments screen: tick it to expand the slider and see the live € amount. */
-export default function AllocationCard({ category, selected, percent = 0, amount = 0, onToggle, onPercent, error }) {
+/**
+ * One category on the plan screen. A switch adds it to the plan; then the exact percent (typed),
+ * a ruler slider in 5% steps, and − / + buttons so dragging is never the only way (WCAG 2.5.7).
+ */
+export default function AllocationCard({ category, selected, percent = 0, amount = 0, onToggle, onPercent, onFocusRange, error }) {
     const { t, locale, pick } = useT();
     const id = useId();
     const name = pick(category, 'name');
+    const short = pick(category, 'short');
+    const step = (d) => onPercent(Math.max(0, Math.min(100, percent + d)));
 
     return (
-        <div className={`rounded-2xl border bg-white transition-colors ${selected ? 'border-navy-900' : 'border-ivory-200'}`}>
-            <label className="flex min-h-16 cursor-pointer items-center gap-3 p-3.5 sm:gap-4 sm:p-4">
-                <span className={`flex size-10 shrink-0 items-center justify-center rounded-full sm:size-11 ${selected ? 'bg-navy-900 text-champagne-400' : 'bg-ivory-100 text-navy-800'}`}>
-                    <CategoryIcon name={category.icon} />
-                </span>
-                <span className="min-w-0 flex-1">
-                    <span className="block leading-snug font-medium text-navy-900">{name}</span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-navy-600">
-                        {t('plan.historical_return')}
-                        <span className="font-semibold tabular-nums text-emerald-700">{formatPct(category.historical_return)}</span>
-                        <FigureTag type="historical" />
+        <li className={`border-t border-line py-4 last:border-b ${selected ? '' : 'text-ink-2'}`} id={`cat-${category.id}`}>
+            <div className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-3">
+                <span className={`row-span-2 grid size-10 place-items-center self-start border border-line-2 ${patternFor(category)}`} aria-hidden="true">
+                    <span className="bg-bg p-[3px] text-lg leading-none">
+                        <CategoryIcon name={category.icon} />
                     </span>
                 </span>
-                <input type="checkbox" checked={selected} onChange={onToggle} className="size-6 shrink-0 accent-navy-900" />
-            </label>
+                <p className={`leading-snug font-medium [overflow-wrap:anywhere] ${selected ? 'text-ink' : 'text-ink-2'}`}>{name}</p>
+                <div className="flex items-center justify-between gap-3">
+                    <p className="text-[13.5px] text-ink-2">
+                        <span className="mono text-[12.5px]">{formatPct(category.historical_return)}</span> {t('plan.historical_avg')}
+                    </p>
+                    <label className="switch -my-1 shrink-0">
+                        <span className="hidden min-[340px]:inline">{t('plan.in_plan')}</span>
+                        <input type="checkbox" className="sr-only" checked={selected} onChange={onToggle} aria-label={`${name}, ${t('plan.in_plan')}`} />
+                        <span className="track" aria-hidden="true" />
+                    </label>
+                </div>
+            </div>
 
             {selected && (
-                <div className="border-t border-ivory-200 px-3.5 pt-3 pb-3.5 sm:px-4 sm:pb-4">
-                    <div className="flex items-baseline justify-between gap-3">
-                        <span className="label-caps">{t('plan.allocation')}</span>
-                        <span className="figure text-2xl text-navy-900" aria-live="polite">
-                            {formatEur(amount, locale)}
-                        </span>
-                    </div>
-                    <div className="mt-2 flex items-center gap-3">
-                        <label htmlFor={`${id}-range`} className="sr-only">
-                            {t('plan.percent_for', { name })}
-                        </label>
-                        <input
-                            id={`${id}-range`}
-                            type="range"
-                            min={0}
-                            max={100}
-                            step={5}
-                            value={percent}
-                            onChange={(e) => onPercent(e.target.value)}
-                            className="h-11 flex-1"
-                        />
+                <>
+                    <div className="mt-2 flex min-h-12 items-center gap-3">
                         <label htmlFor={`${id}-num`} className="sr-only">
                             {t('plan.percent_exact_for', { name })}
                         </label>
-                        <div className="relative w-20">
+                        <span className="inline-flex items-baseline border-b border-dashed border-line-2 focus-within:border-champ">
                             <input
                                 id={`${id}-num`}
                                 type="number"
@@ -61,16 +52,44 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                                 max={100}
                                 value={percent}
                                 onChange={(e) => onPercent(e.target.value)}
-                                className="input pr-7 text-right tabular-nums"
+                                className="figure w-[3.2ch] bg-transparent text-right text-[30px] leading-none text-ink outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             />
-                            <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm text-navy-600" aria-hidden="true">
-                                %
-                            </span>
-                        </div>
+                            <span className="figure text-[30px] leading-none text-ink">%</span>
+                        </span>
+                        <span className="mono text-[13px] text-ink-2" aria-live="polite">
+                            {formatEur(amount, locale)}
+                        </span>
                     </div>
-                    {error && <p className="mt-2 text-sm text-loss-600">{error}</p>}
-                </div>
+                    <div className="mt-1 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-1.5">
+                        <button type="button" onClick={() => step(-5)} disabled={percent <= 0} className="grid size-11 place-items-center border border-line-2 transition-colors hover:bg-surface-2 disabled:opacity-35" aria-label={t('plan.decrease', { name: short })}>
+                            <MinusIcon aria-hidden="true" />
+                        </button>
+                        <div className="ruler" style={{ '--p': Math.min(percent, 100) }}>
+                            <div className="ruler__ticks" />
+                            <div className="ruler__fill" />
+                            <label htmlFor={`${id}-range`} className="sr-only">
+                                {t('plan.percent_for', { name })}
+                            </label>
+                            <input
+                                id={`${id}-range`}
+                                type="range"
+                                min={0}
+                                max={100}
+                                step={5}
+                                value={percent}
+                                aria-valuetext={`${percent}%, ${formatEur(amount, locale)}`}
+                                onChange={(e) => onPercent(e.target.value)}
+                                onFocus={() => onFocusRange?.(category.id)}
+                                onBlur={() => onFocusRange?.(null)}
+                            />
+                        </div>
+                        <button type="button" onClick={() => step(5)} disabled={percent >= 100} className="grid size-11 place-items-center border border-line-2 transition-colors hover:bg-surface-2 disabled:opacity-35" aria-label={t('plan.increase', { name: short })}>
+                            <PlusIcon aria-hidden="true" />
+                        </button>
+                    </div>
+                    {error && <p className="mt-2 text-sm text-warn">{error}</p>}
+                </>
             )}
-        </div>
+        </li>
     );
 }

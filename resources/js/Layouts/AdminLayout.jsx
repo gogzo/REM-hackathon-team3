@@ -1,5 +1,5 @@
+import { ClipboardTextIcon, FoldersIcon, GaugeIcon, ScrollIcon, ShapesIcon, SignOutIcon, UsersIcon } from '@phosphor-icons/react';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { ClipboardList, FolderKanban, Gauge, LogOut, ScrollText, Shapes, Users } from 'lucide-react';
 import Brand from '@/Components/Brand';
 import Credit from '@/Components/Credit';
 import DemoBadge from '@/Components/DemoBadge';
@@ -8,14 +8,15 @@ import Toast from '@/Components/Toast';
 import useT from '@/hooks/useT';
 
 const NAV = [
-    { href: '/admin', key: 'admin.nav.overview', icon: Gauge, exact: true },
-    { href: '/admin/plans', key: 'admin.nav.plans', icon: ClipboardList },
-    { href: '/admin/investors', key: 'admin.nav.investors', icon: Users },
-    { href: '/admin/categories', key: 'admin.nav.categories', icon: Shapes },
-    { href: '/admin/projects', key: 'admin.nav.projects', icon: FolderKanban },
-    { href: '/admin/audit-log', key: 'admin.nav.audit', icon: ScrollText },
+    { href: '/admin', key: 'admin.nav.overview', icon: GaugeIcon, exact: true },
+    { href: '/admin/plans', key: 'admin.nav.plans', icon: ClipboardTextIcon },
+    { href: '/admin/investors', key: 'admin.nav.investors', icon: UsersIcon },
+    { href: '/admin/categories', key: 'admin.nav.categories', icon: ShapesIcon },
+    { href: '/admin/projects', key: 'admin.nav.projects', icon: FoldersIcon },
+    { href: '/admin/audit-log', key: 'admin.nav.audit', icon: ScrollIcon },
 ];
 
+/** Internal tool: always the light theme, denser than the investor portal. */
 export default function AdminLayout({ title, actions, children }) {
     const { url } = usePage();
     const { t } = useT();
@@ -27,56 +28,59 @@ export default function AdminLayout({ title, actions, children }) {
             key={item.href}
             href={item.href}
             aria-current={active(item) ? 'page' : undefined}
-            className={`flex min-h-11 shrink-0 items-center gap-3 rounded-xl px-3 text-sm whitespace-nowrap ${
-                active(item) ? 'bg-navy-800 text-ivory-50' : 'text-ivory-100/75 hover:bg-navy-900 hover:text-ivory-50'
+            className={`relative flex min-h-11 shrink-0 items-center gap-3 px-3 text-sm whitespace-nowrap transition-colors ${
+                active(item) ? 'bg-surface-2 font-medium text-ink lg:bg-transparent' : 'text-ink-3 hover:text-ink'
             }`}
         >
-            <item.icon className="size-4.5" aria-hidden="true" />
+            {active(item) && <span className="absolute inset-y-2.5 left-0 hidden w-0.5 bg-ink lg:block" aria-hidden="true" />}
+            <item.icon className="text-[19px]" aria-hidden="true" />
             {t(item.key)}
         </Link>
     ));
 
     return (
-        <div className="min-h-screen bg-ivory-50">
+        <div data-theme="light" className="min-h-dvh bg-bg text-ink">
             <Head title={title} />
             <Toast />
-            <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col bg-navy-950 px-5 py-6 text-ivory-100 lg:flex">
-                <Brand />
-                <p className="mt-4 label-caps text-champagne-400">{t('admin.area')}</p>
-                <nav aria-label={t('nav.main')} className="mt-6 flex-1 space-y-1">
+            <aside className="fixed inset-y-0 left-0 hidden w-[248px] flex-col border-r border-line bg-surface px-4 py-6 lg:flex">
+                <span className="px-2">
+                    <Brand />
+                </span>
+                <p className="mt-2 px-2 text-[13px] text-ink-3">{t('admin.area')}</p>
+                <nav aria-label={t('nav.main')} className="mt-8 grid flex-1 content-start gap-0.5">
                     {links}
                 </nav>
-                <div className="space-y-4 border-t border-ivory-50/10 pt-5">
-                    <LanguageSwitch />
-                    <Link href="/logout" method="post" as="button" className="flex min-h-11 items-center gap-3 px-3 text-sm text-ivory-100/75 hover:text-ivory-50">
-                        <LogOut className="size-4.5" aria-hidden="true" />
+                <div className="grid gap-3 border-t border-line px-2 pt-4">
+                    <LanguageSwitch className="justify-self-start" />
+                    <Link href="/logout" method="post" as="button" className="flex min-h-11 items-center gap-3 text-sm text-ink-3 hover:text-ink">
+                        <SignOutIcon aria-hidden="true" />
                         {t('auth.logout')}
                     </Link>
                 </div>
             </aside>
 
-            <header className="bg-navy-950 px-4 pt-4 pb-2 text-ivory-100 lg:hidden">
+            <header className="border-b border-line bg-surface px-4 pt-[calc(0.75rem+env(safe-area-inset-top))] lg:hidden">
                 <div className="flex items-center justify-between">
                     <Brand compact />
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1">
                         <LanguageSwitch />
-                        <Link href="/logout" method="post" as="button" className="p-2" aria-label={t('auth.logout')}>
-                            <LogOut className="size-5" aria-hidden="true" />
+                        <Link href="/logout" method="post" as="button" className="grid size-11 place-items-center" aria-label={t('auth.logout')}>
+                            <SignOutIcon aria-hidden="true" />
                         </Link>
                     </div>
                 </div>
-                <nav aria-label={t('nav.main')} className="-mx-4 mt-3 flex gap-1 overflow-x-auto px-4 pb-2">
+                <nav aria-label={t('nav.main')} className="-mx-4 mt-2 flex gap-1 overflow-x-auto px-4 pb-2">
                     {links}
                 </nav>
             </header>
 
-            <main className="px-4 py-6 lg:ml-64 lg:px-10 lg:py-10">
-                <div className="mx-auto max-w-[1100px]">
-                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                        <h1 className="font-display text-3xl font-semibold text-navy-900">{title}</h1>
+            <main className="px-4 py-6 lg:ml-[248px] lg:px-10 lg:py-10">
+                <div className="mx-auto max-w-[1120px]">
+                    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+                        <h1 className="text-[30px] leading-tight font-normal tracking-[-0.025em] text-ink">{title}</h1>
                         <div className="flex flex-wrap items-center gap-3">
                             {actions}
-                            <DemoBadge onLight />
+                            <DemoBadge />
                         </div>
                     </div>
                     {children}

@@ -8,7 +8,7 @@ Macedonian by default, with an English switch. Mobile-first (bottom navigation o
 
 ## Stack
 
-Laravel 12 · Inertia.js · React 19 · Tailwind CSS 4 · Recharts · lucide-react · SQLite in development (MySQL/PostgreSQL in production) · PHPUnit.
+Laravel 12 · Inertia.js · React 19 · Tailwind CSS 4 · Phosphor icons · SQLite in development (MySQL/PostgreSQL in production) · PHPUnit.
 
 ## Quick start
 
@@ -51,6 +51,7 @@ Every performance figure is tagged *Historical*, *Target*, *Simulated* or *Actua
 | [docs/access-control.md](docs/access-control.md) | Roles, middleware, policies, what each role sees, audit trail |
 | [docs/admin-guide.md](docs/admin-guide.md) | Adding investors, projects and updates; reviewing plans |
 | [docs/data-integrity.md](docs/data-integrity.md) | Demo data, calculation methodology, what is needed before going live |
+| [docs/design-system.md](docs/design-system.md) | The "Nacrt" design: concept, line grammar, tokens, components, rules |
 
 ## Code map
 

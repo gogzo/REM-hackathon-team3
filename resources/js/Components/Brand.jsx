@@ -1,23 +1,28 @@
-import { Building2 } from 'lucide-react';
+/** Square mark drawn like a plan (a lot split into rooms) + the wordmark. A placeholder until REM supplies its logo. */
+export function Mark({ className = 'size-[22px]' }) {
+    return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+            <path d="M2 2h20v20H2z M2 12h11 M13 2v20 M13 16h9" fill="none" stroke="currentColor" strokeWidth="2" />
+        </svg>
+    );
+}
 
 export default function Brand({ compact = false, markOnly = false }) {
-    const mark = (
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-champagne-400/50 text-champagne-400">
-            <Building2 className="size-4.5" aria-hidden="true" />
-        </span>
-    );
-    // Phone header: just the mark, so the page title gets the room.
-    if (markOnly) return <span title="REM INVEST">{mark}<span className="sr-only">REM INVEST</span></span>;
+    if (markOnly)
+        return (
+            <span title="REM INVEST" className="inline-flex text-ink">
+                <Mark />
+                <span className="sr-only">REM INVEST</span>
+            </span>
+        );
 
     return (
-        <div className="flex items-center gap-3">
-            {mark}
-            <span className="leading-tight">
-                <span className="block font-display text-lg font-semibold tracking-[0.12em] text-ivory-50">REM INVEST</span>
-                {!compact && (
-                    <span className="block text-[10px] font-semibold tracking-[0.2em] text-champagne-400">PRIVATE INVESTOR PORTAL</span>
-                )}
+        <span className="inline-flex items-center gap-2.5 text-ink">
+            <Mark />
+            <span className="text-[13px] leading-none font-semibold tracking-[0.14em]">
+                REM <span className="font-light text-ink-2">INVEST</span>
             </span>
-        </div>
+            {!compact && <span className="sr-only">Private investor portal</span>}
+        </span>
     );
 }

@@ -1,9 +1,8 @@
-import { Lightbulb } from 'lucide-react';
 import useT from '@/hooks/useT';
 import { formatPct } from '@/lib/format';
 
-/** 2–3 short observations generated from the plan. Descriptive only, never advice. */
-export default function DemoInsights({ plan }) {
+/** 2 or 3 short observations from the plan, as numbered drawing notes. Descriptive only, never advice. */
+export default function DemoInsights({ plan, stacked = false }) {
     const { t, pick } = useT();
     const rows = plan.allocations;
     if (rows.length === 0) return null;
@@ -20,13 +19,13 @@ export default function DemoInsights({ plan }) {
     ];
 
     return (
-        <ul className="grid gap-3 sm:grid-cols-3">
-            {insights.map((text) => (
-                <li key={text} className="flex gap-3 rounded-2xl border border-ivory-200 bg-white p-4 text-sm text-navy-900">
-                    <Lightbulb className="mt-0.5 size-4 shrink-0 text-champagne-700" aria-hidden="true" />
+        <ol className={`grid gap-x-8 ${stacked ? "" : "sm:grid-cols-3"}`}>
+            {insights.map((text, i) => (
+                <li key={text} className="grid grid-cols-[32px_1fr] gap-2 border-t border-line py-3 text-[15px] text-ink">
+                    <span className="mono pt-0.5 text-xs text-ink-3">0{i + 1}</span>
                     <p>{text}</p>
                 </li>
             ))}
-        </ul>
+        </ol>
     );
 }

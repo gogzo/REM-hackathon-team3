@@ -3,18 +3,19 @@ import { Link } from '@inertiajs/react';
 /** Link-based tabs (each tab is its own URL, so filters stay in the query string). */
 export default function SegmentedTabs({ tabs, label }) {
     return (
-        <nav aria-label={label} className="flex w-full rounded-full border border-ivory-200 bg-white p-1 sm:inline-flex sm:w-auto">
-            {tabs.map((tab) => (
+        <nav aria-label={label} className="grid w-full auto-cols-fr grid-flow-col border border-line-2 sm:inline-grid sm:w-auto">
+            {tabs.map((tab, i) => (
                 <Link
                     key={tab.href}
                     href={tab.href}
                     preserveScroll
                     aria-current={tab.active ? 'page' : undefined}
-                    className={`inline-flex min-h-10 flex-1 items-center justify-center rounded-full px-4 text-sm font-medium sm:flex-none ${
-                        tab.active ? 'bg-navy-900 text-ivory-50' : 'text-navy-800 hover:bg-ivory-100'
+                    className={`inline-flex min-h-11 items-center justify-center gap-1.5 px-4 text-[15px] transition-colors ${i > 0 ? 'border-l border-line-2' : ''} ${
+                        tab.active ? 'bg-ink font-medium text-on-ink' : 'text-ink-2 hover:bg-surface-2'
                     }`}
                 >
                     {tab.label}
+                    {tab.count !== undefined && <span className="mono text-xs opacity-80">{tab.count}</span>}
                 </Link>
             ))}
         </nav>
