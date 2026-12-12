@@ -2,7 +2,7 @@
 
 **Every figure in this portal is demo data.**
 
-The categories' historical returns, the projects, their invested amounts, target and actual returns, the progress percentages, the project updates and the investor plans were written for the demonstration (most of them follow the client's brief and video). They are not REM's real results and must not be shown to real investors as such. The header shows the "ДЕМО · симулациски податоци" badge while `PORTAL_DEMO=true`.
+The categories' historical returns, the projects, their invested amounts, target and actual returns, the progress percentages, the project updates and the investor plans were written for the demonstration (most of them follow the client's brief and video). They are not REM's real results and must not be shown to real investors as such. While `PORTAL_DEMO=true` the portal says so everywhere: the "ДЕМО" chip above each page title, the footer ("All figures are demo data"), the methodology on the Analytics screen and the "(demo data)" on the figure tags. `PORTAL_DEMO=false` removes every one of them, so switch it off only once the figures are real (see below).
 
 ## How the figures are labelled
 
