@@ -37,7 +37,7 @@ New investors start anonymous; they can choose to be visible in their profile.
 ## Add a project
 
 1. **Проекти / Projects → Нов проект / New project.**
-2. Fill in the name, location, category, investment, target value, target return and progress (0–100%).
+2. Fill in the name, the location in MK and EN (e.g. "Центар, Скопје" / "Centar, Skopje"), category, investment, target value, target return and progress (0–100%).
 3. Image: an `https://` URL and the photographer/source in *Image credit*.
 4. Descriptions in MK and EN.
 5. Save. You are taken to the project's page, where you can add updates.

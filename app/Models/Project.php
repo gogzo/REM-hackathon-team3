@@ -14,7 +14,7 @@ class Project extends Model
     use HasFactory;
 
     protected $fillable = [
-        'category_id', 'name', 'location', 'status', 'invested', 'target_value',
+        'category_id', 'name', 'location_mk', 'location_en', 'status', 'invested', 'target_value',
         'target_return', 'actual_return', 'progress', 'image_url', 'image_credit',
         'description_mk', 'description_en', 'completed_at',
     ];

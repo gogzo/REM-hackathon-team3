@@ -31,7 +31,7 @@ Migrations are in `database/migrations`. Money is stored as whole euros (`unsign
 `slug` (unique), `name_mk`, `name_en`, `short_mk`, `short_en`, `historical_return`, `icon` (one of the values of `App\Enums\CategoryIcon`), `sort_order`, `is_active`. Only active categories can be chosen in a new plan. A category that a project or plan uses cannot be deleted; deactivate it instead.
 
 ### projects
-`category_id` (restrict on delete), `name`, `location`, `status` (`active`/`completed`), `invested`, `target_value`, `target_return`, `actual_return` (only for completed projects), `progress` (0–100), `image_url` (https only), `image_credit`, `description_mk`, `description_en`, `completed_at`.
+`category_id` (restrict on delete), `name`, `location_mk`, `location_en`, `status` (`active`/`completed`), `invested`, `target_value`, `target_return`, `actual_return` (only for completed projects), `progress` (0–100), `image_url` (https only), `image_credit`, `description_mk`, `description_en`, `completed_at`.
 
 ### project_updates
 `project_id` (cascade on delete), `title_mk`, `title_en`, `body_mk`, `body_en`, `published_at`.

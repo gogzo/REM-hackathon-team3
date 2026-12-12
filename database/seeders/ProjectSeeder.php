@@ -121,6 +121,20 @@ class ProjectSeeder extends Seeder
         ],
     ];
 
+    // English names for the seeded locations (the rows above give the Macedonian one).
+    private const LOCATIONS_EN = [
+        'Аеродром, Скопје' => 'Aerodrom, Skopje',
+        'Водно, Скопје' => 'Vodno, Skopje',
+        'Дебар Маало, Скопје' => 'Debar Maalo, Skopje',
+        'Капиштец, Скопје' => 'Kapištec, Skopje',
+        'Карпош, Скопје' => 'Karpoš, Skopje',
+        'Кисела Вода, Скопје' => 'Kisela Voda, Skopje',
+        'Охрид' => 'Ohrid',
+        'Регионален пазар' => 'Regional market',
+        'Скопје' => 'Skopje',
+        'Центар, Скопје' => 'Centar, Skopje',
+    ];
+
     public function run(): void
     {
         $categories = Category::pluck('id', 'slug');
@@ -128,7 +142,8 @@ class ProjectSeeder extends Seeder
         foreach (self::ACTIVE as [$name, $cat, $location, $invested, $target, $progress, $targetReturn, $img, $mk, $en]) {
             $this->project($name, [
                 'category_id' => $categories[$cat],
-                'location' => $location,
+                'location_mk' => $location,
+                'location_en' => self::LOCATIONS_EN[$location],
                 'status' => ProjectStatus::Active,
                 'invested' => $invested,
                 'target_value' => $target,
@@ -145,7 +160,8 @@ class ProjectSeeder extends Seeder
         foreach (self::COMPLETED as [$name, $cat, $location, $invested, $targetReturn, $actualReturn, $completedAt, $img, $mk, $en]) {
             $this->project($name, [
                 'category_id' => $categories[$cat],
-                'location' => $location,
+                'location_mk' => $location,
+                'location_en' => self::LOCATIONS_EN[$location],
                 'status' => ProjectStatus::Completed,
                 'invested' => $invested,
                 'target_value' => (int) round($invested * (1 + $targetReturn / 100)),

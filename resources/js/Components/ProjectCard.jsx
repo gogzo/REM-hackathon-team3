@@ -31,7 +31,7 @@ export default function ProjectCard({ project }) {
                 <h2 className="mt-2 font-display text-2xl font-semibold text-navy-900">{project.name}</h2>
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-navy-600">
                     <MapPin className="size-4" aria-hidden="true" />
-                    {project.location}
+                    {pick(project, 'location')}
                 </p>
 
                 <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-ivory-200 pt-4 text-sm">

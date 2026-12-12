@@ -19,7 +19,7 @@ export default function ProjectsIndex({ projects, filters }) {
             render: (p) => (
                 <Link href={`/admin/projects/${p.id}/edit`} className="font-medium underline-offset-4 hover:underline">
                     {p.name}
-                    <span className="block text-xs font-normal text-navy-600">{p.location}</span>
+                    <span className="block text-xs font-normal text-navy-600">{pick(p, 'location')}</span>
                 </Link>
             ),
         },

@@ -111,4 +111,19 @@ class PortalPagesTest extends TestCase
         $this->actingAs($this->investor)->get('/portal')->assertInertia(fn (Assert $page) => $page
             ->where('locale', 'en')->where('translations', fn ($t) => $t['nav.home'] === 'Home'));
     }
+
+    public function test_project_location_is_bilingual_and_searchable_in_both_languages(): void
+    {
+        $project = Project::where('name', 'Diamond Residence 18')->first();
+
+        $this->actingAs($this->investor)->get("/portal/projects/{$project->id}")
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('project.location_mk', 'Центар, Скопје')
+                ->where('project.location_en', 'Centar, Skopje'));
+
+        foreach (['Центар', 'Centar'] as $term) {
+            $this->actingAs($this->investor)->get('/portal/projects?q='.urlencode($term))
+                ->assertInertia(fn (Assert $page) => $page->where('projects.data.0.name', 'Diamond Residence 18'));
+        }
+    }
 }

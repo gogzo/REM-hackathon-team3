@@ -61,7 +61,7 @@ class AdminTest extends TestCase
     {
         $project = Project::where('name', 'Sky City Suites')->first();
         $payload = [
-            'category_id' => $project->category_id, 'name' => $project->name, 'location' => $project->location,
+            'category_id' => $project->category_id, 'name' => $project->name, 'location_mk' => $project->location_mk, 'location_en' => $project->location_en,
             'status' => 'active', 'invested' => $project->invested, 'target_value' => $project->target_value,
             'target_return' => $project->target_return, 'progress' => 61, 'image_url' => $project->image_url,
             'image_credit' => $project->image_credit, 'description_mk' => $project->description_mk, 'description_en' => $project->description_en,
@@ -75,6 +75,14 @@ class AdminTest extends TestCase
         $this->assertSame('project', $log->auditable_type);
         $this->assertSame($project->id, $log->auditable_id);
         $this->assertSame(['old' => 58, 'new' => 61], $log->changes['progress']);
+    }
+
+    public function test_project_needs_a_location_in_both_languages(): void
+    {
+        $project = Project::first();
+
+        $this->actingAs($this->admin)->put("/admin/projects/{$project->id}", ['location_mk' => 'Центар, Скопје', 'location_en' => ''])
+            ->assertSessionHasErrors('location_en');
     }
 
     public function test_active_project_cannot_have_an_actual_return(): void

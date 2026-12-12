@@ -13,7 +13,8 @@ class ProjectResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'location' => $this->location,
+            'location_mk' => $this->location_mk,
+            'location_en' => $this->location_en,
             'status' => $this->status->value,
             'invested' => $this->invested,
             'target_value' => $this->target_value,

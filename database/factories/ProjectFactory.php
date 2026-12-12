@@ -19,7 +19,8 @@ class ProjectFactory extends Factory
         return [
             'category_id' => Category::factory(),
             'name' => fake()->unique()->company().' Residence',
-            'location' => fake()->city(),
+            'location_mk' => fake()->city(),
+            'location_en' => fake()->city(),
             'status' => ProjectStatus::Active,
             'invested' => $invested,
             'target_value' => (int) round($invested * 1.25),

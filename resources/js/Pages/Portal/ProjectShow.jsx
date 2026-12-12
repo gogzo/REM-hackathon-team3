@@ -42,7 +42,7 @@ export default function ProjectShow({ project }) {
                             <span className="rounded-full bg-ivory-100 px-2.5 py-1 text-xs text-navy-900">{pick(project.category, 'name')}</span>
                         </div>
                         <p className="mt-3 flex items-center gap-1.5 text-sm text-navy-600">
-                            <MapPin className="size-4" aria-hidden="true" /> {project.location}
+                            <MapPin className="size-4" aria-hidden="true" /> {pick(project, 'location')}
                         </p>
                         <p className="mt-4 leading-relaxed text-navy-900">{pick(project, 'description')}</p>
                     </Card>

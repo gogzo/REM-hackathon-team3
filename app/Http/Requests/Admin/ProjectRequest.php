@@ -20,7 +20,8 @@ class ProjectRequest extends FormRequest
         return [
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')],
             'name' => ['required', 'string', 'max:255'],
-            'location' => ['required', 'string', 'max:255'],
+            'location_mk' => ['required', 'string', 'max:255'],
+            'location_en' => ['required', 'string', 'max:255'],
             'status' => ['required', Rule::enum(ProjectStatus::class)],
             'invested' => ['required', 'integer', 'min:0', 'max:4000000000'],
             'target_value' => ['required', 'integer', 'min:0', 'max:4000000000'],

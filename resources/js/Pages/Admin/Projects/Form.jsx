@@ -6,7 +6,7 @@ import useT from '@/hooks/useT';
 import AdminLayout from '@/Layouts/AdminLayout';
 
 const FIELDS = [
-    'category_id', 'name', 'location', 'status', 'invested', 'target_value', 'target_return', 'actual_return',
+    'category_id', 'name', 'location_mk', 'location_en', 'status', 'invested', 'target_value', 'target_return', 'actual_return',
     'completed_at', 'progress', 'image_url', 'image_credit', 'description_mk', 'description_en',
 ];
 
@@ -29,7 +29,8 @@ export default function ProjectForm({ project, categories }) {
                 <Card>
                     <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" noValidate>
                         <Field form={form} name="name" label={t('admin.field.name')} />
-                        <Field form={form} name="location" label={t('admin.field.location')} />
+                        <Field form={form} name="location_mk" label={t('admin.field.location_mk')} />
+                        <Field form={form} name="location_en" label={t('admin.field.location_en')} />
                         <Field form={form} name="category_id" as="select" label={t('analytics.col.category')}>
                             {categories.map((c) => (
                                 <option key={c.id} value={c.id}>{pick(c, 'name')}</option>

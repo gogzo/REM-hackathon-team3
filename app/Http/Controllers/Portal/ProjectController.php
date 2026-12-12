@@ -32,7 +32,8 @@ class ProjectController extends Controller
         $base = Project::query()
             ->when($filters['q'] ?? null, fn (Builder $q, string $term) => $q->where(fn (Builder $q) => $q
                 ->where('name', 'like', '%'.addcslashes($term, '%_\\').'%')
-                ->orWhere('location', 'like', '%'.addcslashes($term, '%_\\').'%')))
+                ->orWhere('location_mk', 'like', '%'.addcslashes($term, '%_\\').'%')
+                ->orWhere('location_en', 'like', '%'.addcslashes($term, '%_\\').'%')))
             ->when($filters['category'] ?? null, fn (Builder $q, string $slug) => $q->whereRelation('category', 'slug', $slug));
 
         $counts = (clone $base)->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
