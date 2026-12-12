@@ -149,7 +149,7 @@ export default function ProjectSplit({ category, percent, info, amounts, locked,
     const share = info.budget > 0 ? Math.min(100, (info.assigned / info.budget) * 100) : 0;
 
     return (
-        <section aria-labelledby={`split-${category.id}`} className={`border-t-2 border-ink pt-4 pb-2 ${colorFor(category)}`} id={`split-${category.id}`}>
+        <section aria-labelledby={`split-${category.id}-h`} className={`border-t-2 border-ink pt-4 pb-2 ${colorFor(category)}`} id={`split-${category.id}`}>
             <div className="flex items-start gap-3">
                 <span className={`tint grid size-10 shrink-0 place-items-center border border-line-2 ${patternFor(category)}`} aria-hidden="true">
                     <span className="bg-bg p-[3px] text-lg leading-none">
@@ -157,7 +157,7 @@ export default function ProjectSplit({ category, percent, info, amounts, locked,
                     </span>
                 </span>
                 <div className="min-w-0 flex-1">
-                    <h3 id={`split-${category.id}`} className="text-xl leading-snug font-bold">
+                    <h3 id={`split-${category.id}-h`} className="text-xl leading-snug font-bold">
                         {pick(category, 'name')}
                     </h3>
                     <p className="text-sm text-ink-2">

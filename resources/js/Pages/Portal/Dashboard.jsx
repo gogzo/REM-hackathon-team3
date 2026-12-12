@@ -38,6 +38,8 @@ export default function Dashboard({ plan, capital, stats, updates }) {
         parts: inProjects.filter((p) => p.category_id === a.category_id).map((p) => ({ id: p.project_id, v: p.amount, locked: p.locked })),
     }));
     const categoryOf = Object.fromEntries((plan?.allocations ?? []).map((a) => [a.category_id, a.category]));
+    // Money in use in a project REM moved to a category this plan does not have: the plan must be sent again.
+    const moved = inProjects.filter((p) => p.locked && !(p.category_id in categoryOf));
     const planLabel = t('plan.aria', { list: rooms.map((r) => `${r.label} ${r.percent}%`).join(', ') });
 
     return (
@@ -62,6 +64,14 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                         </Link>
                                     </p>
                                 )}
+                                {moved.map((p) => (
+                                    <p key={p.project_id} className="mt-3 border-l-4 border-accent bg-surface-2 px-3 py-2 text-sm text-ink">
+                                        {t('dashboard.project_moved', { project: p.name })}{' '}
+                                        <Link href="/portal/plan" className="font-bold underline underline-offset-2">
+                                            {t('dashboard.edit_plan')}
+                                        </Link>
+                                    </p>
+                                ))}
                                 <div className="mt-6 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 border-y border-line py-4">
                                     <span className="figure row-span-2 text-[28px]">{formatPct(plan.weighted_return)}</span>
                                     <span className="text-base font-semibold">{t('dashboard.avg_return')}</span>

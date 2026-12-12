@@ -101,9 +101,9 @@ export default function Investments({ capital, categories, projects, plan }) {
             },
         });
     };
-    const canSubmit = draft.canSubmit && (!submitted || form.isDirty || draft.capitalChanged);
+    const canSubmit = draft.canSubmit && (!submitted || form.isDirty || draft.needsResend);
     const sentText =
-        submitted && !form.isDirty && !draft.capitalChanged
+        submitted && !form.isDirty && !draft.needsResend
             ? plan.status === 'reviewed'
                 ? t('plan.reviewed_caption', { date: formatDayMonth(plan.reviewed_at, locale) })
                 : t('plan.sent_caption', { date: formatDayMonth(plan.submitted_at, locale) })
@@ -124,6 +124,11 @@ export default function Investments({ capital, categories, projects, plan }) {
                             {t('plan.capital_changed', { from: formatEur(plan.capital, locale), to: formatEur(capital, locale) })}
                         </p>
                     )}
+                    {draft.moved.map((p) => (
+                        <p key={p.id} role="status" className="mt-3 border-l-4 border-accent bg-surface-2 px-3 py-2 text-sm text-ink">
+                            {t('plan.project_moved', { project: p.name, category: pick(categories.find((c) => c.id === p.category_id), 'name') })}
+                        </p>
+                    ))}
 
                     <div ref={planRef} className="mt-6">
                         <FloorPlan
