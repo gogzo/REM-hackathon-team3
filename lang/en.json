@@ -1,0 +1,23 @@
+{
+    "demo.badge": "DEMO · Simulated data",
+    "locale.label": "Language",
+    "footer.no_money": "This portal never moves money. All figures are demo data.",
+    "common.close": "Close",
+    "common.skip_to_content": "Skip to content",
+    "nav.main": "Main navigation",
+    "nav.home": "Home",
+    "nav.investments": "Investments",
+    "nav.projects": "Projects",
+    "nav.analytics": "Analytics",
+    "nav.profile": "Profile",
+    "auth.logout": "Log out",
+    "portal.welcome": "Welcome, :name",
+    "dashboard.title": "My Dashboard",
+    "admin.area": "Administration",
+    "admin.nav.overview": "Overview",
+    "admin.nav.plans": "Plans",
+    "admin.nav.investors": "Investors",
+    "admin.nav.categories": "Categories",
+    "admin.nav.projects": "Projects",
+    "admin.nav.audit": "Audit log"
+}

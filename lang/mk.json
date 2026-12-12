@@ -1,0 +1,23 @@
+{
+    "demo.badge": "ДЕМО · Симулациски податоци",
+    "locale.label": "Јазик",
+    "footer.no_money": "Порталот не пренесува средства. Сите бројки се демо податоци.",
+    "common.close": "Затвори",
+    "common.skip_to_content": "Прескокни до содржината",
+    "nav.main": "Главна навигација",
+    "nav.home": "Почетна",
+    "nav.investments": "Инвестиции",
+    "nav.projects": "Проекти",
+    "nav.analytics": "Анализи",
+    "nav.profile": "Профил",
+    "auth.logout": "Одјава",
+    "portal.welcome": "Добредојдовте, :name",
+    "dashboard.title": "Мој Dashboard",
+    "admin.area": "Администрација",
+    "admin.nav.overview": "Преглед",
+    "admin.nav.plans": "Планови",
+    "admin.nav.investors": "Инвеститори",
+    "admin.nav.categories": "Категории",
+    "admin.nav.projects": "Проекти",
+    "admin.nav.audit": "Ревизорски дневник"
+}

@@ -1,11 +1,47 @@
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+/* Only scan the portal's own sources, so nothing from other parts of the site leaks in. */
+@source '../views';
+@source '../js';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+  --color-navy-950: #0B1424;  --color-navy-900: #111C2E;  --color-navy-800: #1A2740;  --color-navy-600: #34445F;
+  --color-ivory-50: #FBF8F2;  --color-ivory-100: #F5F0E6;  --color-ivory-200: #E9E1D2;
+  --color-champagne-400: #C9B37E;  --color-champagne-500: #B39A5E;  --color-champagne-700: #7D6A3D;
+  --color-emerald-600: #1F7A5A;  --color-emerald-700: #17604A;
+  /* Muted red, used only for negative figures and validation errors. */
+  --color-loss-600: #A33A3A;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-champagne-500);
+    outline-offset: 2px;
+  }
+  input[type='range'] {
+    accent-color: var(--color-navy-900);
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-sm font-medium text-ivory-50 transition-colors hover:bg-navy-800 disabled:cursor-not-allowed disabled:bg-navy-600/50;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-navy-900 px-6 text-sm font-medium text-navy-900 transition-colors hover:bg-ivory-100;
+  }
+  .btn-danger {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-loss-600 px-6 text-sm font-medium text-white hover:bg-loss-600/90;
+  }
+  .label-caps {
+    @apply text-[11px] font-semibold tracking-[0.14em] uppercase text-champagne-700;
+  }
+  .input {
+    @apply block min-h-11 w-full rounded-xl border border-ivory-200 bg-white px-3 text-sm text-navy-900 placeholder:text-navy-600/60 focus:border-champagne-500 focus:ring-2 focus:ring-champagne-400/40 focus:outline-none;
+  }
+  .figure {
+    @apply font-display tabular-nums;
+  }
 }
