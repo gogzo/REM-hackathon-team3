@@ -63,9 +63,9 @@ export default function Investments({ capital, categories, projects, plan }) {
         });
     const planLabel = t('plan.aria', { list: rooms.filter((r) => r.percent > 0).map((r) => `${r.label} ${r.percent}%`).join(', ') || t('plan.pick_first') });
 
-    const setPercent = (id, value) => {
+    const setPercent = (id, value, clamp) => {
         setLastChanged(id);
-        draft.setPercent(id, value);
+        draft.setPercent(id, value, clamp);
     };
     const toggle = (id) => {
         setLastChanged(id);
@@ -103,8 +103,13 @@ export default function Investments({ capital, categories, projects, plan }) {
             },
         });
     };
-    const canSubmit = draft.canSubmit && (!submitted || form.isDirty);
-    const sentText = submitted && !form.isDirty ? t('plan.sent_caption', { date: formatDayMonth(plan.submitted_at, locale) }) : null;
+    const canSubmit = draft.canSubmit && (!submitted || form.isDirty || draft.capitalChanged);
+    const sentText =
+        submitted && !form.isDirty && !draft.capitalChanged
+            ? plan.status === 'reviewed'
+                ? t('plan.reviewed_caption', { date: formatDayMonth(plan.reviewed_at, locale) })
+                : t('plan.sent_caption', { date: formatDayMonth(plan.submitted_at, locale) })
+            : null;
     const errors = Object.entries(form.errors).filter(([key]) => key !== 'capital');
     const chosen = categories.filter((c) => c.id in draft.allocations);
 
@@ -116,6 +121,11 @@ export default function Investments({ capital, categories, projects, plan }) {
             <div className="grid gap-x-16 lg:grid-cols-2 lg:items-start">
                 <div className="lg:sticky lg:top-20">
                     <CapitalDisplay value={capital} error={form.errors.capital} />
+                    {draft.capitalChanged && (
+                        <p role="status" className="mt-3 border-l-4 border-accent bg-surface-2 px-3 py-2 text-sm text-ink">
+                            {t('plan.capital_changed', { from: formatEur(plan.capital, locale), to: formatEur(capital, locale) })}
+                        </p>
+                    )}
 
                     <div ref={planRef} className="mt-6">
                         <FloorPlan
@@ -133,7 +143,7 @@ export default function Investments({ capital, categories, projects, plan }) {
                                 <span className="inline-block size-3.5 border border-dashed border-ink" /> {t('plan.legend_planned')}
                             </span>
                             <span className="inline-flex items-center gap-1.5">
-                                <span className="inline-block size-3.5 border-2 border-ink bg-ink/15" /> {t('plan.legend_in_use')}
+                                <span className="inline-block size-3.5 border-2 border-ink bg-ink/45" /> {t('plan.legend_in_use')}
                             </span>
                         </p>
                     )}
@@ -178,6 +188,7 @@ export default function Investments({ capital, categories, projects, plan }) {
                         onNext={() => goTo('projects')}
                         onSubmit={submit}
                         sentText={sentText}
+                        sentLabel={plan?.status === 'reviewed' ? t('plan.status.reviewed') : t('plan.status.submitted')}
                         onShowLast={showLast}
                         miniHidden={planInView}
                     />
@@ -233,7 +244,7 @@ export default function Investments({ capital, categories, projects, plan }) {
                                         minPercent={draft.minPercent(category.id)}
                                         lockedAmount={draft.byCategory[category.id]?.locked ?? 0}
                                         onToggle={() => toggle(category.id)}
-                                        onPercent={(value) => setPercent(category.id, value)}
+                                        onPercent={(value, clamp) => setPercent(category.id, value, clamp)}
                                         onFocusRange={setFocusId}
                                     />
                                 );

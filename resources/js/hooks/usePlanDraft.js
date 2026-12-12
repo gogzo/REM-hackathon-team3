@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useMemo } from 'react';
-import { amount, computePlan, splitEvenly } from '@/lib/plan';
+import { amount, computePlan } from '@/lib/plan';
 
 export const NEW_CATEGORY_PERCENT = 10;
 
@@ -11,8 +11,10 @@ export const NEW_CATEGORY_PERCENT = 10;
  * can grow but never shrink, and its category can never drop below it.
  */
 export default function usePlanDraft(plan, categories, projects, capital) {
+    // Only categories REM still offers: one switched off since the plan was sent drops out of the draft.
+    const activeIds = new Set(categories.map((c) => c.id));
     const form = useForm({
-        allocations: Object.fromEntries((plan?.allocations ?? []).map((a) => [a.category_id, a.percent])),
+        allocations: Object.fromEntries((plan?.allocations ?? []).filter((a) => activeIds.has(a.category_id)).map((a) => [a.category_id, a.percent])),
         projects: Object.fromEntries(
             (plan?.projects ?? []).filter((p) => p.status === 'active').map((p) => [p.project_id, p.amount]),
         ),
@@ -59,13 +61,14 @@ export default function usePlanDraft(plan, categories, projects, capital) {
         form.setData('allocations', next);
     };
 
-    const setPercent = (id, value) => {
-        const percent = Math.max(minPercent(id), Math.min(100, Math.round(Number(value) || 0)));
-        form.setData('allocations', { ...allocations, [id]: percent });
+    /** `clamp = false` while the investor is still typing; the minimum is applied when they leave the field. */
+    const setPercent = (id, value, clamp = true) => {
+        const typed = Math.min(100, Math.max(0, Math.round(Number(value) || 0)));
+        form.setData('allocations', { ...allocations, [id]: clamp ? Math.max(minPercent(id), typed) : typed });
     };
 
-    const setAmount = (projectId, value) => {
-        const floor = locked[projectId] ?? 0;
+    const setAmount = (projectId, value, clamp = true) => {
+        const floor = clamp ? (locked[projectId] ?? 0) : 0;
         const next = Math.max(floor, Math.min(100_000_000, Math.round(Number(value) || 0)));
         const copy = { ...amounts };
         if (next > 0) copy[projectId] = next;
@@ -81,16 +84,38 @@ export default function usePlanDraft(plan, categories, projects, capital) {
         setAmount(projectId, (amounts[projectId] ?? 0) + Math.max(0, info.remaining));
     };
 
-    // One tap to reach 100% with the categories already chosen (never below what is locked).
+    /**
+     * One tap to reach 100% with the categories already chosen. Categories with money in use first get their
+     * minimum; the rest is shared evenly, in whole percents (the first ones take the remainder).
+     */
     const spreadEvenly = () => {
-        const even = splitEvenly(Object.keys(allocations));
-        const mins = Object.fromEntries(Object.keys(even).map((id) => [id, minPercent(Number(id))]));
-        const ok = Object.entries(even).every(([id, p]) => p >= mins[id]);
-        form.setData('allocations', ok ? even : allocations);
+        const ids = Object.keys(allocations).map(Number);
+        const mins = Object.fromEntries(ids.map((id) => [id, minPercent(id)]));
+        if (ids.reduce((s, id) => s + mins[id], 0) > 100) return;
+        let fixed = [];
+        for (;;) {
+            const free = ids.filter((id) => !fixed.includes(id));
+            const share = (100 - fixed.reduce((s, id) => s + mins[id], 0)) / free.length;
+            const raise = free.filter((id) => mins[id] > share);
+            if (!raise.length) break;
+            fixed = [...fixed, ...raise];
+        }
+        const free = ids.filter((id) => !fixed.includes(id));
+        const pool = 100 - fixed.reduce((s, id) => s + mins[id], 0);
+        const base = free.length ? Math.floor(pool / free.length) : 0;
+        let rest = pool - base * free.length;
+        const next = {};
+        for (const id of ids) {
+            if (fixed.includes(id)) next[id] = mins[id];
+            else next[id] = base + (rest-- > 0 ? 1 : 0);
+        }
+        form.setData('allocations', next);
     };
 
     const overBudget = Object.entries(byCategory).filter(([id, info]) => id in allocations && info.over).map(([id]) => Number(id));
     const stepOneDone = calc.totalPercent === 100 && (capital ?? 0) >= 1000;
+    // REM changed the capital after the plan was sent: the euro amounts changed, so the plan should be sent again.
+    const capitalChanged = !!plan && !!capital && plan.capital !== capital;
     const canSubmit = stepOneDone && overBudget.length === 0 && !form.processing;
     const inProjects = Object.entries(amounts).reduce((s, [id, a]) => (projectsById[id] && projectsById[id].category_id in allocations ? s + a : s), 0);
 
@@ -98,7 +123,7 @@ export default function usePlanDraft(plan, categories, projects, capital) {
         form.transform((data) => ({
             // A ticked category left at 0% adds nothing; it is not sent.
             allocations: Object.entries(data.allocations)
-                .filter(([, percent]) => percent > 0)
+                .filter(([id, percent]) => percent > 0 && activeIds.has(Number(id)))
                 .map(([id, percent]) => ({ category_id: Number(id), percent })),
             projects: Object.entries(data.projects)
                 .filter(([id, value]) => value > 0 && projectsById[id] && projectsById[id].category_id in data.allocations)
@@ -124,6 +149,7 @@ export default function usePlanDraft(plan, categories, projects, capital) {
         overBudget,
         inProjects,
         stepOneDone,
+        capitalChanged,
         canSubmit,
         submit,
     };

@@ -92,6 +92,13 @@
     --warn: #c8102e;
     --warn-soft: rgb(200 16 46 / 0.5);
     --scrim: rgb(34 34 34 / 0.55);
+    /* Category colours (identity). Validated: adjacent pairs CVD ΔE >= 11.8, normal-vision >= 20.5. Always with a label and a hatch. */
+    --cat-rental: #257de0;
+    --cat-renovation: #f47230;
+    --cat-stocks: #6a4ce2;
+    --cat-business: #00b894;
+    --cat-construction: #f2a600;
+    --cat-furnishing: #ee7fac;
     color-scheme: light;
 }
 
@@ -115,6 +122,12 @@
     --warn: #ff6b7d;
     --warn-soft: rgb(255 107 125 / 0.55);
     --scrim: rgb(0 0 0 / 0.6);
+    --cat-rental: #338ced;
+    --cat-renovation: #e76624;
+    --cat-stocks: #9887ef;
+    --cat-business: #00a888;
+    --cat-construction: #d28e05;
+    --cat-furnishing: #e24d8b;
     color-scheme: dark;
 }
 
@@ -139,6 +152,12 @@
         --warn: #ff6b7d;
         --warn-soft: rgb(255 107 125 / 0.55);
         --scrim: rgb(0 0 0 / 0.6);
+        --cat-rental: #338ced;
+        --cat-renovation: #e76624;
+        --cat-stocks: #9887ef;
+        --cat-business: #00a888;
+        --cat-construction: #d28e05;
+        --cat-furnishing: #e24d8b;
         color-scheme: dark;
     }
 }
@@ -264,6 +283,32 @@
         text-underline-offset: 6px;
     }
 
+    /* Category colour: --c, set by .c-<slug>. */
+    .c-rental {
+        --c: var(--cat-rental);
+    }
+    .c-renovation {
+        --c: var(--cat-renovation);
+    }
+    .c-stocks {
+        --c: var(--cat-stocks);
+    }
+    .c-business {
+        --c: var(--cat-business);
+    }
+    .c-construction {
+        --c: var(--cat-construction);
+    }
+    .c-furnishing {
+        --c: var(--cat-furnishing);
+    }
+    .tint {
+        background-color: color-mix(in oklab, var(--c, var(--surface-2)) 30%, var(--surface));
+    }
+    .fill-c {
+        background-color: var(--c, var(--ink));
+    }
+
     /* Category "materials": one hatch per category, so colour is never the only cue. No diagonals. */
     .pat-rental {
         background-image: repeating-linear-gradient(0deg, var(--pat) 0 1px, transparent 1px 7px);
@@ -288,8 +333,9 @@
         background-image: repeating-linear-gradient(90deg, var(--pat) 0 1px, transparent 1px 7px);
     }
     .swatch {
-        @apply inline-block size-3.5 flex-none border border-ink-2;
-        --pat: var(--line-2);
+        @apply inline-block size-3.5 flex-none border border-ink/40;
+        background-color: var(--c, transparent);
+        --pat: rgb(0 0 0 / 0.18);
     }
     .hatch-sim {
         background: repeating-linear-gradient(135deg, var(--pat) 0 1px, transparent 1px 7px);
@@ -323,6 +369,10 @@
         height: 12px;
         background: var(--ink);
     }
+    .line-progress.is-cat > span,
+    .line-progress.is-cat > span::after {
+        background: var(--c, var(--ink));
+    }
     .line-progress[data-tone='over'] > span {
         background: var(--warn);
     }
@@ -349,6 +399,7 @@
     .fp__room {
         position: absolute;
         border: 1px solid var(--ink);
+        background-color: color-mix(in oklab, var(--c, transparent) 34%, var(--surface));
         transition:
             left 200ms var(--ease-out),
             top 200ms var(--ease-out),
@@ -361,15 +412,16 @@
     }
     .fp--mini .fp__room {
         border-width: 0.5px;
+        background-color: var(--c, var(--surface-2));
     }
     .fp__room.hl {
-        background-color: color-mix(in srgb, var(--accent) 14%, transparent);
+        background-color: color-mix(in oklab, var(--c, var(--accent)) 62%, var(--surface));
     }
     /* Step two: projects inside a room. Dashed = planned, solid = money already in use. */
     .fp__part {
         position: absolute;
         border: 1px dashed var(--ink);
-        background-color: color-mix(in srgb, var(--surface) 55%, transparent);
+        background-color: color-mix(in oklab, var(--c, var(--surface)) 14%, var(--surface));
         transition:
             left 200ms var(--ease-out),
             top 200ms var(--ease-out),
@@ -379,11 +431,11 @@
     }
     .fp__part.is-locked {
         border: 2px solid var(--ink);
-        background-color: color-mix(in srgb, var(--ink) 12%, var(--surface));
+        background-color: color-mix(in oklab, var(--c, var(--ink)) 72%, var(--surface));
     }
     .fp__part.hl {
-        background-color: color-mix(in srgb, var(--accent) 22%, var(--surface));
-        border-color: var(--accent);
+        background-color: color-mix(in oklab, var(--c, var(--accent)) 45%, var(--surface));
+        border: 2px solid var(--accent);
     }
     .fp__lbl {
         position: absolute;
@@ -504,10 +556,10 @@
         position: absolute;
         left: 11px;
         bottom: 8px;
-        height: 3px;
+        height: 4px;
         pointer-events: none;
         width: calc((100% - 22px) * var(--p, 0) / 100);
-        background: var(--ink);
+        background: var(--c, var(--ink));
     }
     .ruler input[type='range'] {
         -webkit-appearance: none;

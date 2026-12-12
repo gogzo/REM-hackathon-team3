@@ -2,7 +2,10 @@ import useT from '@/hooks/useT';
 import { formatPct } from '@/lib/format';
 import { patternFor } from '@/lib/patterns';
 
-/** One row per category: material swatch, name, historical return and a bar (no filled track, ink, not green). */
+/**
+ * One row per category: swatch, name, historical return and a bar in the category's colour (not green: these are
+ * historical, not actual). Categories in the investor's plan are filled; the others are drawn as outlines.
+ */
 export default function CategoryReturnList({ categories, selectedIds }) {
     const { t, pick } = useT();
     const max = Math.max(...categories.map((c) => c.historical_return), 1);
@@ -20,7 +23,7 @@ export default function CategoryReturnList({ categories, selectedIds }) {
                         <span className="mono text-sm">{formatPct(c.historical_return)}</span>
                         <span className="relative col-span-2 h-3.5" aria-hidden="true">
                             <span
-                                className={`absolute inset-y-0 left-0 border ${inPlan ? `border-ink ${patternFor(c)}` : 'border-line-2'}`}
+                                className={`absolute inset-y-0 left-0 ${patternFor(c)} ${inPlan ? 'fill-c' : 'border-2 border-(--c) !bg-none'}`}
                                 style={{ width: `${(c.historical_return / max) * 100}%` }}
                             />
                         </span>

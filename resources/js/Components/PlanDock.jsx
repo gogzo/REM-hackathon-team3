@@ -10,7 +10,7 @@ import { planStatus } from '@/lib/plan';
  *
  * Step one ends in "Next: projects"; step two sends the plan.
  */
-export default function PlanDock({ step, calc, rooms, capital, inProjects, overBudget, canNext, canSubmit, processing, onNext, onSubmit, sentText, onShowLast, miniHidden }) {
+export default function PlanDock({ step, calc, rooms, capital, inProjects, overBudget, canNext, canSubmit, processing, onNext, onSubmit, sentText, sentLabel, onShowLast, miniHidden }) {
     const { t, locale } = useT();
     const total = calc.totalPercent;
     const status = planStatus(total, calc.rows.length);
@@ -28,6 +28,10 @@ export default function PlanDock({ step, calc, rooms, capital, inProjects, overB
     } else if (projectsStep) {
         message = overBudget ? t('plan.dock_over') : t('plan.dock_projects', { n: formatEur(inProjects, locale), total: formatEur(capital ?? 0, locale) });
         tone = overBudget ? 'font-semibold text-warn' : 'text-ink-2';
+    } else if (!capital) {
+        // Nothing to split until REM sets the capital.
+        message = t('plan.capital_missing');
+        tone = 'font-semibold text-warn';
     } else {
         message = (
             <>
@@ -62,7 +66,7 @@ export default function PlanDock({ step, calc, rooms, capital, inProjects, overB
                 {projectsStep ? (
                     sentText ? (
                         <p className="flex min-h-12 items-center justify-center gap-2 border-2 border-pos text-base font-bold text-pos">
-                            <SealCheckIcon aria-hidden="true" /> {t('plan.status.submitted')}
+                            <SealCheckIcon aria-hidden="true" /> {sentLabel ?? t('plan.status.submitted')}
                         </p>
                     ) : (
                         <button type="button" onClick={onSubmit} disabled={!canSubmit} className="btn-primary w-full whitespace-normal">

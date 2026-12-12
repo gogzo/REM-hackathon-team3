@@ -22,7 +22,7 @@ export default function Analytics({ plan, categories }) {
             <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">
                 <div className="grid gap-12">
                     <section aria-labelledby="avg-h">
-                        <h2 id="avg-h" className="text-[13px] font-medium text-ink-3">
+                        <h2 id="avg-h" className="label-caps">
                             {t('dashboard.avg_return')}
                         </h2>
                         {plan ? (
@@ -33,10 +33,10 @@ export default function Analytics({ plan, categories }) {
                                 </p>
                                 <p className="mt-3 max-w-[52ch] text-sm text-ink-2">{t('analytics.weighted_note')}</p>
 
-                                <h3 className="mt-8 text-[13px] font-medium text-ink-3">{t('analytics.contribution_title')}</h3>
-                                <div role="img" aria-label={contributions.map((c) => `${c.name} ${formatPct(c.value, { signed: false })}`).join(', ')} className="mt-2 flex h-10 border-2 border-ink">
+                                <h3 className="mt-8 label-caps">{t('analytics.contribution_title')}</h3>
+                                <div role="img" aria-label={contributions.map((c) => `${c.name} ${formatPct(c.value, { signed: false })}`).join(', ')} className="mt-2 flex h-10 gap-[2px] border-2 border-ink bg-surface p-[2px]">
                                     {contributions.map((c) => (
-                                        <div key={c.id} className={`border-r border-ink last:border-r-0 ${c.pattern}`} style={{ flex: c.value }} />
+                                        <div key={c.id} title={`${c.name} ${formatPct(c.value, { signed: false })}`} className={`fill-c ${c.pattern}`} style={{ flex: c.value }} />
                                     ))}
                                 </div>
                                 <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2">

@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, MapPinIcon } from '@phosphor-icons/react';
+import { ArrowLeftIcon, ArrowRightIcon, LockSimpleIcon, MapPinIcon } from '@phosphor-icons/react';
 import { Link } from '@inertiajs/react';
 import Disclaimer from '@/Components/Disclaimer';
 import Elevation from '@/Components/Elevation';
@@ -9,7 +9,7 @@ import ProjectStatusPill from '@/Components/ProjectStatusPill';
 import useT from '@/hooks/useT';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { formatDate, formatDayMonth, formatEur, formatPct } from '@/lib/format';
-import { patternFor } from '@/lib/patterns';
+import { colorFor, patternFor } from '@/lib/patterns';
 
 function Row({ label, tag, children, className = '' }) {
     return (
@@ -22,7 +22,7 @@ function Row({ label, tag, children, className = '' }) {
     );
 }
 
-export default function ProjectShow({ project }) {
+export default function ProjectShow({ project, mine }) {
     const { t, locale, pick } = useT();
     const completed = project.status === 'completed';
     const back = (
@@ -43,6 +43,24 @@ export default function ProjectShow({ project }) {
                     <MapPinIcon aria-hidden="true" /> {pick(project, 'location')}
                 </span>
             </p>
+
+            {mine && (
+                <div className={`mb-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-l-4 border-(--c) bg-surface-2 px-4 py-3 ${colorFor(project.category)}`}>
+                    <p className="text-base text-ink-2">
+                        {t('projects.mine')} <b className="figure text-xl text-ink">{formatEur(mine.amount, locale)}</b>
+                    </p>
+                    {mine.locked && (
+                        <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+                            <LockSimpleIcon className="text-accent" aria-hidden="true" /> {t('projects.mine_locked')}
+                        </p>
+                    )}
+                    {!completed && (
+                        <Link href="/portal/plan?step=projects" className="link ml-auto">
+                            {t('dashboard.projects_edit')} <ArrowRightIcon aria-hidden="true" />
+                        </Link>
+                    )}
+                </div>
+            )}
 
             <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">
                 <div className="grid gap-6">

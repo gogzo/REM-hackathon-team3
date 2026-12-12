@@ -49,7 +49,8 @@ class InvestmentPlan extends Model
 
     /**
      * Money that can no longer be moved: what this (sent) plan put into active projects where REM has already
-     * started using the funds. A draft was never sent, so nothing of it is in use.
+     * started using the funds. A draft was never sent, so nothing of it is in use. Projects in a category REM has
+     * switched off are left out: the investor can no longer choose that category, so it cannot hold them.
      *
      * @return array<int, int> project id => locked amount
      */
@@ -60,7 +61,10 @@ class InvestmentPlan extends Model
         }
 
         return $this->projects()
-            ->whereHas('project', fn ($q) => $q->where('status', ProjectStatus::Active)->where('funds_in_use', true))
+            ->whereHas('project', fn ($q) => $q
+                ->where('status', ProjectStatus::Active)
+                ->where('funds_in_use', true)
+                ->whereHas('category', fn ($c) => $c->where('is_active', true)))
             ->pluck('amount', 'project_id')
             ->map(fn ($amount) => (int) $amount)
             ->all();

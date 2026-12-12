@@ -46,7 +46,18 @@ Contrast on white: ink 15.9:1, ink-2 6.9:1, ink-3 5.3:1 (4.5:1 on porcelain), re
 - **Shape:** everything is square (all `--radius-*` are 0), lines 1 to 2 px, no shadows. Round: people (avatars) and the active tab's pocket.
 - **Tab bar (phone):** porcelain bar; the active tab sits in a white pocket cut into it, drawn as one continuous line (`Components/TabBar.jsx`). The pocket slides from the previous tab; reduced motion turns that off.
 - **Icons:** Phosphor, Light weight, one family (`IconContext` in `app.jsx`).
-- **Category patterns:** `lib/patterns.js` maps a category slug to its hatch (`pat-rental`, `pat-renovation`, ...); categories added later get a stable one from the cycle.
+- **Category colours and patterns:** `lib/patterns.js` maps a category slug to its colour (`c-rental` sets `--c`) and its hatch (`pat-rental`); `patternFor()` returns both, `colorFor()` only the colour. Categories added later get a stable pair from the cycle. The colour follows the category everywhere: plan rooms (tinted), mini plan and bars (full), swatches, slider fill, step 2 progress line, project partitions (light = planned, dark = in use). Red is never a category colour (it is the action colour), and neither is green (actual results only).
+
+  | Category | Light | Dark |
+  |---|---|---|
+  | rental | `#257DE0` | `#338CED` |
+  | renovation | `#F47230` | `#E76624` |
+  | stocks | `#6A4CE2` | `#9887EF` |
+  | business | `#00B894` | `#00A888` |
+  | construction | `#F2A600` | `#D28E05` |
+  | furnishing | `#EE7FAC` | `#E24D8B` |
+
+  Checked with the data-viz validator in this order (the category order): adjacent pairs CVD ΔE ≥ 11.8 light / 11.1 dark, normal vision ≥ 20.5 / 21.1. Four light colours are below 3:1 on white, so a colour is never alone: every room, bar and swatch has a text label and its hatch.
 - **Motion:** 150 to 200 ms, ease-out, only as feedback. `prefers-reduced-motion` turns it off.
 
 ## Components

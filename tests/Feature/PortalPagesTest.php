@@ -71,7 +71,17 @@ class PortalPagesTest extends TestCase
             ->component('Portal/ProjectShow')
             ->where('project.actual_return', 29.4)
             ->has('project.description_mk')
-            ->has('project.updates', 2));
+            ->has('project.updates', 2)
+            ->where('mine', null));
+    }
+
+    public function test_project_detail_shows_the_investors_own_amount(): void
+    {
+        $project = Project::where('name', 'Diamond Residence 18')->first();
+
+        $this->actingAs($this->investor)->get("/portal/projects/{$project->id}")->assertInertia(fn (Assert $page) => $page
+            ->where('mine.amount', 40000)
+            ->where('mine.locked', true));
     }
 
     public function test_analytics(): void

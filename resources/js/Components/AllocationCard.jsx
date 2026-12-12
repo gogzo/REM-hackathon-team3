@@ -3,7 +3,7 @@ import { useId } from 'react';
 import CategoryIcon from '@/Components/CategoryIcon';
 import useT from '@/hooks/useT';
 import { formatEur, formatPct } from '@/lib/format';
-import { patternFor } from '@/lib/patterns';
+import { colorFor, patternFor } from '@/lib/patterns';
 
 /**
  * One category on the plan screen. A switch adds it to the plan; then the exact percent (typed),
@@ -20,9 +20,9 @@ export default function AllocationCard({ category, selected, percent = 0, amount
     const pinned = selected && lockedAmount > 0;
 
     return (
-        <li className={`border-t border-line py-4 last:border-b ${selected ? '' : 'text-ink-2'}`} id={`cat-${category.id}`}>
+        <li className={`border-t border-line py-4 last:border-b ${colorFor(category)} ${selected ? '' : 'text-ink-2'}`} id={`cat-${category.id}`}>
             <div className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-3">
-                <span className={`row-span-2 grid size-10 place-items-center self-start border border-line-2 ${patternFor(category)}`} aria-hidden="true">
+                <span className={`row-span-2 grid size-10 place-items-center self-start border border-line-2 ${patternFor(category)} ${selected ? 'tint' : ''}`} aria-hidden="true">
                     <span className="bg-bg p-[3px] text-lg leading-none">
                         <CategoryIcon name={category.icon} />
                     </span>
@@ -54,7 +54,10 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                                 min={0}
                                 max={100}
                                 value={percent}
-                                onChange={(e) => onPercent(e.target.value)}
+                                // While typing, no minimum is forced ("45" must not become "20" at the "4"); it applies on leaving.
+                                onChange={(e) => onPercent(e.target.value, false)}
+                                onBlur={() => onPercent(percent, true)}
+                                onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
                                 className="figure w-[3.2ch] bg-transparent text-right text-[30px] leading-none text-ink outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             />
                             <span className="figure text-[30px] leading-none text-ink">%</span>

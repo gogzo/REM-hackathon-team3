@@ -34,7 +34,11 @@ export default function Dashboard({ plan, capital, stats, updates }) {
         percent: a.percent,
         amount: formatEur(a.amount, locale),
         pattern: patternFor(a.category),
+        // Step two drawn inside the room: dashed = planned, solid = money already in use.
+        budget: a.amount,
+        parts: inProjects.filter((p) => p.category_id === a.category_id).map((p) => ({ id: p.project_id, v: p.amount, locked: p.locked })),
     }));
+    const categoryOf = Object.fromEntries((plan?.allocations ?? []).map((a) => [a.category_id, a.category]));
     const planLabel = t('plan.aria', { list: rooms.map((r) => `${r.label} ${r.percent}%`).join(', ') });
 
     return (
@@ -48,10 +52,18 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                     {t('dashboard.capital')}
                                 </h2>
                                 <p className="figure mt-1 text-[clamp(44px,13vw,64px)] leading-none font-extrabold">
-                                    {formatNumber(capital ?? plan.capital, locale)}
+                                    {formatNumber(plan.capital, locale)}
                                     <span className="ml-[0.12em] font-bold text-ink-2">€</span>
                                 </p>
                                 <p className="mt-2 text-sm text-ink-2">{t('dashboard.capital_note')}</p>
+                                {capital && capital !== plan.capital && (
+                                    <p className="mt-3 border-l-4 border-accent bg-surface-2 px-3 py-2 text-sm text-ink">
+                                        {t('plan.capital_changed', { from: formatEur(plan.capital, locale), to: formatEur(capital, locale) })}{' '}
+                                        <Link href="/portal/plan" className="font-bold underline underline-offset-2">
+                                            {t('dashboard.edit_plan')}
+                                        </Link>
+                                    </p>
+                                )}
                                 <div className="mt-6 grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-1 border-y border-line py-4">
                                     <span className="figure row-span-2 text-[28px]">{formatPct(plan.weighted_return)}</span>
                                     <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
@@ -99,6 +111,7 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                         {inProjects.map((p) => (
                                             <li key={p.project_id} className="border-t border-line last:border-b">
                                                 <Link href={`/portal/projects/${p.project_id}`} className="flex min-h-14 items-center gap-3 py-3 hover:bg-surface-2/60">
+                                                    <span className={`swatch self-start mt-1 ${patternFor(categoryOf[p.category_id] ?? { id: p.category_id })}`} aria-hidden="true" />
                                                     <span className="min-w-0 flex-1">
                                                         <span className="block font-bold text-ink [overflow-wrap:anywhere]">{p.name}</span>
                                                         {p.locked && (
@@ -154,7 +167,11 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                     );
                                 })}
                             </ol>
-                            {plan.submitted_at && <p className="mt-3 text-sm text-ink-2">{t('plan.sent_caption', { date: formatDayMonth(plan.submitted_at, locale) })}</p>}
+                            {plan.status === 'reviewed' && plan.reviewed_at ? (
+                                <p className="mt-3 text-sm text-ink-2">{t('plan.reviewed_caption', { date: formatDayMonth(plan.reviewed_at, locale) })}</p>
+                            ) : (
+                                plan.submitted_at && <p className="mt-3 text-sm text-ink-2">{t('plan.sent_caption', { date: formatDayMonth(plan.submitted_at, locale) })}</p>
+                            )}
                         </section>
                     )}
 

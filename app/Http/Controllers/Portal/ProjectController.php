@@ -60,8 +60,13 @@ class ProjectController extends Controller
     {
         Gate::authorize('view', $project);
 
+        // The signed-in investor's own amount in this project (step two of the plan), and whether it is locked.
+        $plan = request()->user()->investmentPlan;
+        $mine = $plan?->projects()->where('project_id', $project->id)->value('amount');
+
         return Inertia::render('Portal/ProjectShow', [
             'project' => ProjectResource::make($project->load(['category', 'updates'])),
+            'mine' => $mine ? ['amount' => (int) $mine, 'locked' => isset($plan->lockedAmounts()[$project->id])] : null,
         ]);
     }
 }

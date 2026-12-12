@@ -135,6 +135,29 @@ class PlanProjectsTest extends TestCase
         $this->assertSame([$other->id => 30_000], $this->investor->investmentPlan()->first()->projects()->pluck('amount', 'project_id')->all());
     }
 
+    public function test_money_in_a_category_rem_switched_off_does_not_block_the_plan(): void
+    {
+        $building = $this->project($this->construction, ['funds_in_use' => true]);
+        $this->sentPlanWith($building, 30_000);
+        $this->construction->update(['is_active' => false]);
+
+        // The investor can no longer choose construction, so its locked money must not block the save.
+        $this->save([], [$this->renovation->id => 100])->assertRedirect();
+    }
+
+    public function test_admin_cannot_set_a_capital_below_the_money_in_use(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $building = $this->project($this->construction, ['funds_in_use' => true]);
+        $this->sentPlanWith($building, 30_000);
+        $data = ['name' => $this->investor->name, 'email' => $this->investor->email, 'locale' => 'mk'];
+
+        // 30.000 € locked needs at least 30.000 € of capital (100%).
+        $this->actingAs($admin)->put("/admin/investors/{$this->investor->id}", $data + ['capital' => 25_000])->assertSessionHasErrors('capital');
+        $this->actingAs($admin)->put("/admin/investors/{$this->investor->id}", $data + ['capital' => 30_000])->assertSessionHasNoErrors();
+        $this->assertSame(30_000, $this->investor->fresh()->capital);
+    }
+
     public function test_completed_projects_stay_in_the_plan_as_history(): void
     {
         $done = $this->project($this->construction);

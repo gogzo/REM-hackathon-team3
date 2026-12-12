@@ -1,10 +1,10 @@
-import { ArrowLineDownIcon, LockSimpleIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
+import { ArrowLineDownIcon, LockSimpleIcon, MinusIcon, PlusIcon, WarningIcon } from '@phosphor-icons/react';
 import { useId, useState } from 'react';
 import CategoryIcon from '@/Components/CategoryIcon';
 import Elevation from '@/Components/Elevation';
 import useT from '@/hooks/useT';
 import { formatEur, formatNumber, formatPct } from '@/lib/format';
-import { patternFor } from '@/lib/patterns';
+import { colorFor, patternFor } from '@/lib/patterns';
 
 const stepFor = (budget) => (budget >= 50_000 ? 5_000 : 1_000);
 
@@ -21,12 +21,15 @@ function Thumb({ project }) {
     );
 }
 
-/** Whole euros, grouped while reading; while typing, the raw digits. Committed on blur or Enter. */
+/**
+ * Whole euros, grouped while reading; while typing, the raw digits. Every keystroke updates the plan (so Send is
+ * ready at once); the floor of money already in use is applied on blur or Enter.
+ */
 function AmountInput({ id, value, onCommit, onFocus, onBlur, describedBy, label }) {
     const { locale } = useT();
     const [text, setText] = useState(null); // null = not editing
     const commit = () => {
-        if (text !== null) onCommit(Number(text.replace(/\D/g, '')) || 0);
+        if (text !== null) onCommit(Number(text.replace(/\D/g, '')) || 0, true);
         setText(null);
     };
 
@@ -47,7 +50,11 @@ function AmountInput({ id, value, onCommit, onFocus, onBlur, describedBy, label 
                     setText(value ? String(value) : '');
                     onFocus?.(e);
                 }}
-                onChange={(e) => setText(e.target.value.replace(/\D/g, '').slice(0, 9))}
+                onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
+                    setText(digits);
+                    onCommit(Number(digits) || 0, false);
+                }}
                 onBlur={() => {
                     commit();
                     onBlur?.();
@@ -117,6 +124,12 @@ function ProjectRow({ project, amount, locked, remaining, step, onAmount, onRest
                 )}
             </div>
 
+            {inUse && amount > locked && (
+                <p className="mt-2 flex items-start gap-1.5 text-[13px] font-semibold text-ink lg:text-sm">
+                    <WarningIcon className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                    {t('plan.will_lock', { n: formatEur(amount - locked, locale) })}
+                </p>
+            )}
             {locked > 0 && (
                 <p id={`${id}-lock`} className="mt-2 flex items-start gap-1.5 text-[13px] text-ink-2 lg:text-sm">
                     <LockSimpleIcon className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
@@ -136,9 +149,9 @@ export default function ProjectSplit({ category, percent, info, amounts, locked,
     const share = info.budget > 0 ? Math.min(100, (info.assigned / info.budget) * 100) : 0;
 
     return (
-        <section aria-labelledby={`split-${category.id}`} className="border-t-2 border-ink pt-4 pb-2" id={`split-${category.id}`}>
+        <section aria-labelledby={`split-${category.id}`} className={`border-t-2 border-ink pt-4 pb-2 ${colorFor(category)}`} id={`split-${category.id}`}>
             <div className="flex items-start gap-3">
-                <span className={`grid size-10 shrink-0 place-items-center border border-line-2 ${patternFor(category)}`} aria-hidden="true">
+                <span className={`tint grid size-10 shrink-0 place-items-center border border-line-2 ${patternFor(category)}`} aria-hidden="true">
                     <span className="bg-bg p-[3px] text-lg leading-none">
                         <CategoryIcon name={category.icon} />
                     </span>
@@ -153,7 +166,7 @@ export default function ProjectSplit({ category, percent, info, amounts, locked,
                 </div>
             </div>
 
-            <div className="mt-3 line-progress" data-tone={info.over ? 'over' : undefined} aria-hidden="true">
+            <div className="mt-3 line-progress is-cat" data-tone={info.over ? 'over' : undefined} aria-hidden="true">
                 <span style={{ width: `${share}%` }} />
             </div>
             <p className={`mt-1.5 text-[13px] lg:text-sm ${info.over ? 'font-semibold text-warn' : 'text-ink-2'}`} aria-live="polite">
@@ -174,7 +187,7 @@ export default function ProjectSplit({ category, percent, info, amounts, locked,
                             locked={locked[p.id] ?? 0}
                             remaining={info.remaining}
                             step={step}
-                            onAmount={(v) => onAmount(p.id, v)}
+                            onAmount={(v, clamp) => onAmount(p.id, v, clamp)}
                             onRest={() => onRest(p.id)}
                             onFocusPart={onFocusPart}
                         />
