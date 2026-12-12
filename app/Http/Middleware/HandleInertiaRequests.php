@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\PlanStatus;
 use App\Http\Resources\SharedUserResource;
+use App\Models\InvestmentPlan;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -36,6 +38,10 @@ class HandleInertiaRequests extends Middleware
             'locale' => $locale,
             'translations' => fn () => self::translations($locale),
             'demo' => (bool) config('portal.demo'),
+            // Admin menu badge: plans that wait for REM's review. Only for admins, never for investors.
+            'adminNav' => fn () => $request->user()?->isAdmin()
+                ? ['plans_awaiting' => InvestmentPlan::where('status', PlanStatus::Submitted)->count()]
+                : null,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'status' => fn () => $request->session()->get('status'),

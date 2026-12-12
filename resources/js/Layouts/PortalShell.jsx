@@ -1,10 +1,11 @@
 import { BlueprintIcon, BuildingsIcon, ChartBarIcon, HouseLineIcon, SignOutIcon, UserCircleIcon } from '@phosphor-icons/react';
-import { Link, router, usePage } from '@inertiajs/react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, usePage } from '@inertiajs/react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import Brand from '@/Components/Brand';
 import LanguageSwitch from '@/Components/LanguageSwitch';
 import TabBar from '@/Components/TabBar';
 import Toast from '@/Components/Toast';
+import useNavTransition from '@/hooks/useNavTransition';
 import useT from '@/hooks/useT';
 
 export const PORTAL_NAV = [
@@ -23,9 +24,8 @@ export const navIndex = (url) => {
     return PORTAL_NAV.findIndex((item) => (item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`)));
 };
 
-// Tab pages are fetched ahead, so a tap swaps the page at once. Flushed after every change (see below).
+// Tab pages are fetched ahead, so a tap swaps the page at once (see useNavTransition).
 export const TAB_CACHE = '1m';
-const prefetchTabs = () => PORTAL_NAV.forEach((item) => router.prefetch(item.href, { method: 'get' }, { cacheFor: TAB_CACHE }));
 
 const initials = (user) => (user?.name ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || 'R';
 
@@ -39,29 +39,8 @@ export default function PortalShell({ children }) {
     const { t } = useT();
     const user = props.auth?.user;
     const current = navIndex(url);
-    const [pending, setPending] = useState(null); // tab of a visit that is still loading
+    const pending = useNavTransition(navIndex, PORTAL_NAV.map((item) => item.href), TAB_CACHE); // tab still loading
     const shown = pending ?? current;
-
-    useEffect(() => {
-        const offStart = router.on('start', (e) => {
-            const { visit } = e.detail;
-            const i = visit.method === 'get' ? navIndex(visit.url) : -1;
-            setPending(i >= 0 && i !== navIndex(window.location.pathname) ? i : null);
-        });
-        const offFinish = router.on('finish', (e) => {
-            setPending(null);
-            // After anything that changes data (plan sent, profile, language), the prefetched tabs are out of date.
-            const { visit } = e.detail;
-            if (visit.method !== 'get' && visit.completed) {
-                router.flushAll();
-                setTimeout(prefetchTabs, 300);
-            }
-        });
-        return () => {
-            offStart();
-            offFinish();
-        };
-    }, []);
 
     // Desktop: one marker that slides between the sidebar items.
     const listRef = useRef(null);

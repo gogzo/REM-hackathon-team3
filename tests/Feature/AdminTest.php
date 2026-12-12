@@ -154,6 +154,14 @@ class AdminTest extends TestCase
             ->has('names.projects'));
     }
 
+    public function test_admin_menu_badge_is_shared_with_admins_only(): void
+    {
+        $this->actingAs($this->admin)->get('/admin')->assertInertia(fn ($page) => $page->where('adminNav.plans_awaiting', 2));
+
+        $investor = User::where('email', 'investor@rem.test')->first();
+        $this->actingAs($investor)->get('/portal')->assertInertia(fn ($page) => $page->where('adminNav', null));
+    }
+
     public function test_admin_accounts_cannot_be_edited_as_investors(): void
     {
         $this->actingAs($this->admin)->patch("/admin/investors/{$this->admin->id}/toggle")->assertNotFound();

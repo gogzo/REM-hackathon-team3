@@ -53,7 +53,10 @@ export default function TabBar({ items, activeIndex, currentIndex = activeIndex,
             if (!li) return null;
             const n = nav.getBoundingClientRect();
             const b = li.getBoundingClientRect();
-            return { width: n.width, cx: b.left - n.left + b.width / 2, pocket: Math.min(b.width - 8, 84) };
+            // Wide enough for the label too (e.g. "Инвеститори"), but never much wider than the tab.
+            const label = li.querySelector('[data-label]')?.getBoundingClientRect().width ?? 0;
+            const pocket = Math.min(Math.max(Math.min(b.width - 8, 84), label + 16), b.width + 18);
+            return { width: n.width, cx: b.left - n.left + b.width / 2, pocket };
         };
 
         // The slide draws straight into the SVG (no React render per frame), so it stays smooth on slow phones.
@@ -124,22 +127,35 @@ export default function TabBar({ items, activeIndex, currentIndex = activeIndex,
             <ul ref={listRef} className="relative mx-auto grid h-16 max-w-[720px] grid-cols-5">
                 {items.map((item, i) => {
                     const active = i === activeIndex;
-                    return (
-                        <li key={item.href}>
-                            <Link
-                                href={item.href}
-                                prefetch="mount"
-                                cacheFor="1m"
-                                aria-current={i === currentIndex ? 'page' : undefined}
-                                className={`flex h-full flex-col items-center justify-center gap-0.5 pb-1 text-[13px] transition-colors duration-200 ${active ? 'font-bold text-ink' : 'font-medium text-ink-3 active:text-ink'}`}
-                            >
+                    const className = `flex h-full w-full flex-col items-center justify-center gap-0.5 pb-1 text-[13px] transition-colors duration-200 ${active ? 'font-bold text-ink' : 'font-medium text-ink-3 active:text-ink'}`;
+                    const inner = (
+                        <>
+                            <span className="relative">
                                 <item.icon
                                     className={`text-2xl transition-[color,transform] duration-300 ease-out ${active ? 'tab-icon-on -translate-y-0.5 text-accent' : ''}`}
                                     weight={active ? 'fill' : undefined}
                                     aria-hidden="true"
                                 />
+                                {item.dot && <span className="absolute -top-0.5 -right-1 size-2.5 rounded-full bg-accent ring-2 ring-(--surface-2)" aria-hidden="true" />}
+                            </span>
+                            <span data-label className="whitespace-nowrap">
                                 {t(item.key)}
-                            </Link>
+                            </span>
+                            {item.dotLabel && <span className="sr-only">, {item.dotLabel}</span>}
+                        </>
+                    );
+                    return (
+                        <li key={item.href ?? item.key}>
+                            {item.onClick ? (
+                                // A tab that opens something on the page (e.g. "More") instead of another page.
+                                <button type="button" onClick={item.onClick} aria-expanded={item.expanded} aria-current={i === currentIndex ? 'page' : undefined} className={className}>
+                                    {inner}
+                                </button>
+                            ) : (
+                                <Link href={item.href} prefetch="mount" cacheFor="1m" aria-current={i === currentIndex ? 'page' : undefined} className={className}>
+                                    {inner}
+                                </Link>
+                            )}
                         </li>
                     );
                 })}
