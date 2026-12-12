@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Portal;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -24,6 +25,8 @@ Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')-
 
 Route::middleware(['auth', 'role:investor'])->prefix('portal')->name('portal.')->group(function () {
     Route::get('/', fn () => Inertia::render('Portal/Dashboard'))->name('dashboard');
+    Route::get('/plan', [Portal\PlanController::class, 'edit'])->name('plan.edit');
+    Route::put('/plan', [Portal\PlanController::class, 'update'])->name('plan.update');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
