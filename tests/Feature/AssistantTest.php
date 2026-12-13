@@ -68,6 +68,26 @@ class AssistantTest extends TestCase
             ->assertJson(['messages' => [['role' => 'user', 'text' => 'Hi there'], ['role' => 'assistant', 'text' => 'Hello.']]]);
     }
 
+    public function test_only_recent_turns_go_to_the_model_with_long_answers_shortened(): void
+    {
+        $history = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $history[] = ['role' => 'user', 'content' => "Question {$i}"];
+            $history[] = ['role' => 'assistant', 'content' => str_repeat('a', 2000)];
+        }
+        $this->model->script = [['text' => 'Ok.']];
+
+        $this->actingAs($this->investor)->withSession([Assistant::SESSION_KEY => $history])
+            ->postJson('/portal/assistant', ['message' => 'Latest'])->assertOk();
+
+        $sent = $this->model->requests[0]['messages'];
+        $this->assertCount(9, $sent); // the last 10 turns, starting with a user turn
+        $this->assertSame(['role' => 'user', 'content' => 'Question 7'], $sent[0]);
+        $this->assertSame(['role' => 'user', 'content' => 'Latest'], end($sent));
+        $this->assertSame(1202, mb_strlen($sent[1]['content'])); // 1200 characters and " …"
+        $this->assertCount(20, session(Assistant::SESSION_KEY)); // the session keeps the full text for display
+    }
+
     public function test_the_system_prompt_carries_the_investor_context_after_the_cached_instructions(): void
     {
         $this->model->script = [['text' => 'Ok.']];
@@ -168,6 +188,17 @@ class AssistantTest extends TestCase
             'type' => 'link', 'page' => 'projects', 'href' => "/portal/projects/{$project->id}", 'project_id' => $project->id,
         ]);
         $this->assertSame(['error' => 'Unknown tool send_plan.'], $this->toolResult(2));
+    }
+
+    public function test_a_tool_call_written_as_text_is_hidden_and_open_page_still_becomes_a_link(): void
+    {
+        $this->model->script = [['text' => "Filled in.\n\nopen_page({\"page\":\"plan\"})\n\n`prepare_plan_draft({\"allocations\":[]})`"]];
+
+        $this->ask()->assertOk()
+            ->assertJsonPath('reply', 'Filled in.')
+            ->assertJsonPath('actions', [['type' => 'link', 'page' => 'plan', 'href' => '/portal/plan', 'project_id' => null]]);
+
+        $this->assertFalse(AuditLog::where('action', 'assistant.draft_prepared')->exists());
     }
 
     public function test_a_refusal_shows_a_calm_message(): void

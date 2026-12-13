@@ -17,8 +17,20 @@ class Assistant
 {
     public const SESSION_KEY = 'assistant.history';
 
-    /** Text turns kept for context (user + assistant). */
+    /** Text turns kept in the session (user + assistant), shown again after a reload. */
     private const HISTORY = 20;
+
+    /** Of those, the turns sent to the model as context, and how long an earlier answer may be there. */
+    private const CONTEXT_TURNS = 10;
+
+    private const CONTEXT_CHARS = 1200;
+
+    /**
+     * Seconds one chat turn may spend before the assistant stops and asks the investor to try again.
+     * Free tiers make the services wait for their per-minute limits; this keeps a turn inside a web
+     * server's time limit.
+     */
+    private const TIME_BUDGET = 45;
 
     /** Model requests per chat turn, tool calls included. */
     private const MAX_STEPS = 8;
@@ -37,11 +49,20 @@ class Assistant
         $history[] = ['role' => 'user', 'content' => $message];
 
         $tools = new AssistantTools($user, $this->calculator, $this->rules, $this->auditor);
-        $messages = $history;
+        // Recent turns only, earlier answers shortened: every token counts against the service's limits.
+        $messages = array_map(fn ($m) => $m['role'] === 'assistant' && mb_strlen($m['content']) > self::CONTEXT_CHARS
+            ? ['role' => 'assistant', 'content' => mb_substr($m['content'], 0, self::CONTEXT_CHARS).' …']
+            : $m, $this->trim(array_slice($history, -self::CONTEXT_TURNS)));
+        $started = microtime(true);
         $context = $this->context($user, $currentPage);
         $reply = null;
 
         for ($step = 0; $step < self::MAX_STEPS; $step++) {
+            if ($step > 0 && microtime(true) - $started > self::TIME_BUDGET) {
+                $reply = __('assistant.busy');
+                break;
+            }
+
             $response = $this->model->respond(self::instructions(), $context, AssistantTools::definitions(), $messages);
 
             if ($response['stop_reason'] === 'refusal') {
@@ -50,7 +71,7 @@ class Assistant
             }
 
             if ($response['stop_reason'] !== 'tool_use' || $response['tool_uses'] === []) {
-                $reply = trim($response['text']);
+                $reply = $this->withoutWrittenToolCalls($response['text'], $tools);
                 break;
             }
 
@@ -102,14 +123,42 @@ class Assistant
         ]);
     }
 
+    /**
+     * The fixed instructions. "full" is the complete prompt (resources/prompts/assistant.txt); "compact" keeps
+     * the same rules in about a third of the tokens, for services with small per-minute limits (Groq's free tier).
+     */
     public static function instructions(): string
     {
-        static $text = null;
+        static $texts = [];
+        $file = config('services.assistant.prompt') === 'full' ? 'assistant.txt' : 'assistant-compact.txt';
 
-        return $text ??= (string) file_get_contents(resource_path('prompts/assistant.txt'));
+        return $texts[$file] ??= (string) file_get_contents(resource_path('prompts/'.$file));
     }
 
     /** Keeps the last turns, always starting with a user turn. */
+    /**
+     * Some models now and then write a tool call into the answer (open_page({"page":"plan"})) instead of
+     * making it. The investor must never see that: a written open_page still becomes its link button, and
+     * every other written call is removed. Written calls that would change something are not run.
+     */
+    private function withoutWrittenToolCalls(string $text, AssistantTools $tools): string
+    {
+        $names = implode('|', array_column(AssistantTools::definitions(), 'name'));
+
+        $text = preg_replace_callback("/`?\\b({$names})\\s*\\((\\{.*?\\})?\\)`?/su", function (array $m) use ($tools) {
+            if ($m[1] === 'open_page') {
+                $input = json_decode($m[2] ?? '', true);
+                if (is_array($input)) {
+                    $tools->run('open_page', $input);
+                }
+            }
+
+            return '';
+        }, $text) ?? $text;
+
+        return trim(preg_replace("/\n{3,}/", "\n\n", $text));
+    }
+
     private function trim(array $history): array
     {
         $history = array_slice($history, -self::HISTORY);

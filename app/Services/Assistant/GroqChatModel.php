@@ -15,6 +15,9 @@ class GroqChatModel implements ChatModel
 {
     private const ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions';
 
+    /** Longest wait for a rate limit to reset before giving up (seconds). The free tier resets every minute. */
+    private const MAX_WAIT = 20;
+
     public function respond(string $instructions, string $context, array $tools, array $messages): array
     {
         $key = config('services.groq.key');
@@ -35,11 +38,17 @@ class GroqChatModel implements ChatModel
             'max_completion_tokens' => 4096,
         ];
 
+        // gpt-oss models think before answering, and those tokens count against the per-minute limit.
+        // Explaining a plan does not need long reasoning.
+        if (str_starts_with((string) config('services.groq.model'), 'openai/gpt-oss')) {
+            $body['reasoning_effort'] = config('services.groq.reasoning_effort');
+        }
+
         try {
             $response = Http::withToken($key)
                 ->acceptJson()
                 ->timeout(60)
-                ->retry(2, 1000, fn ($e) => $e instanceof ConnectionException || ($e instanceof RequestException && (
+                ->retry(3, fn (int $attempt, $e) => $this->waitFor($e), fn ($e) => $e instanceof ConnectionException || ($e instanceof RequestException && (
                     in_array($e->response->status(), [429, 500, 502, 503, 504], true)
                     // The model wrote a tool call Groq could not parse: asking again usually works.
                     || $e->response->json('error.code') === 'tool_use_failed'
@@ -49,6 +58,9 @@ class GroqChatModel implements ChatModel
             throw new ModelUnavailable('Groq could not be reached: '.$e->getMessage(), previous: $e);
         }
 
+        if ($response->status() === 429) {
+            throw new ModelBusy($this->describe($response));
+        }
         if ($response->failed()) {
             throw new ModelUnavailable($this->describe($response));
         }
@@ -108,6 +120,22 @@ class GroqChatModel implements ChatModel
         };
 
         return ['stop_reason' => $stop, 'raw' => $raw, 'text' => (string) ($message['content'] ?? ''), 'tool_uses' => $toolUses];
+    }
+
+    /**
+     * How long to wait before the next attempt, in milliseconds. A rate limit says when it resets
+     * (retry-after); waiting that long once turns a failed answer into a slower one.
+     */
+    private function waitFor(mixed $e): int
+    {
+        if ($e instanceof RequestException && $e->response->status() === 429) {
+            $seconds = (float) ($e->response->header('retry-after') ?: 0);
+            if ($seconds > 0 && $seconds <= self::MAX_WAIT) {
+                return (int) ceil($seconds * 1000) + 250;
+            }
+        }
+
+        return 1000;
     }
 
     private function describe(Response $response): string

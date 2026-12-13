@@ -169,6 +169,7 @@
     "analytics.title": "Analytics",
     "analytics.total": "Total",
     "analytics.weighted_note": "Weighted by your current allocation. Not a forecast return.",
+    "assistant.busy": "The assistant is busy right now (the free plan allows only a few questions per minute). Please ask again in a minute.",
     "assistant.disclaimer": "Simulated and target figures are not a promise. For a decision, talk to your REM representative.",
     "assistant.draft_applied": "The plan page is filled in for you to review. Nothing is sent until you press “Send the plan”.",
     "assistant.hello": "Hello :name. I can explain your plan and the figures in the portal, compare projects, or show what changes if you adjust a category. What would you like to know?",

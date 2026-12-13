@@ -39,11 +39,15 @@ return [
     // Which model service the assistant uses: groq or gemini.
     'assistant' => [
         'provider' => env('ASSISTANT_PROVIDER', 'groq'),
+        // compact (default, fits free-tier limits) or full (resources/prompts/assistant.txt).
+        'prompt' => env('ASSISTANT_PROMPT', 'compact'),
     ],
 
     'groq' => [
         'key' => env('GROQ_API_KEY'),
         'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
+        // For gpt-oss models: low | medium | high. Reasoning tokens count against the per-minute limit.
+        'reasoning_effort' => env('GROQ_REASONING_EFFORT', 'low'),
     ],
 
     'gemini' => [

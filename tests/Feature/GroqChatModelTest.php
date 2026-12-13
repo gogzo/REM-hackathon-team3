@@ -10,6 +10,7 @@ use App\Services\Assistant\ModelUnavailable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 /** The Groq client: request shape, tool calls, retries, refusals and errors. Groq's API is faked. */
@@ -90,6 +91,28 @@ class GroqChatModelTest extends TestCase
 
         $this->assertSame('Second try.', $this->respond()['text']);
         Http::assertSentCount(2);
+    }
+
+    public function test_a_rate_limit_waits_for_the_reset_and_tries_again(): void
+    {
+        Sleep::fake();
+        Http::fake(['*' => Http::sequence()
+            ->push(['error' => ['message' => 'Rate limit reached', 'code' => 'rate_limit_exceeded']], 429, ['retry-after' => '12'])
+            ->push(self::reply(['content' => 'After the wait.']))]);
+
+        $this->assertSame('After the wait.', $this->respond()['text']);
+        Http::assertSentCount(2);
+        Sleep::assertSlept(fn ($duration) => $duration->totalMilliseconds >= 12000 && $duration->totalMilliseconds < 13000);
+    }
+
+    public function test_gpt_oss_models_are_asked_for_brief_reasoning(): void
+    {
+        config(['services.groq.model' => 'openai/gpt-oss-120b', 'services.groq.reasoning_effort' => 'low']);
+        Http::fake(['*' => Http::response(self::reply(['content' => 'Ok.']))]);
+
+        $this->respond();
+
+        Http::assertSent(fn (Request $request) => $request->data()['reasoning_effort'] === 'low');
     }
 
     public function test_filtered_answers_are_refusals(): void

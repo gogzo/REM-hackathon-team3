@@ -48,6 +48,9 @@ class GeminiChatModel implements ChatModel
             throw new ModelUnavailable('Gemini could not be reached: '.$e->getMessage(), previous: $e);
         }
 
+        if ($response->status() === 429) {
+            throw new ModelBusy($this->describe($response));
+        }
         if ($response->failed()) {
             throw new ModelUnavailable($this->describe($response));
         }

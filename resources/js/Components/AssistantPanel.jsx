@@ -39,11 +39,23 @@ function inline(text) {
     );
 }
 
-/** The assistant writes short paragraphs and "- " lists; that is all this needs to draw. */
+const cells = (line) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+
+/** The assistant writes short paragraphs, "- " lists and now and then a small "| a | b |" table. */
 function Rich({ text }) {
     const blocks = [];
     let list = null;
+    let table = null;
     for (const line of text.split('\n')) {
+        const row = /^\s*\|.*\|\s*$/.test(line);
+        if (row) {
+            list = null;
+            if (/^\s*\|[\s:|-]+\|\s*$/.test(line)) continue; // the |---|---| line under the header
+            if (!table) blocks.push((table = { table: [] }));
+            table.table.push(cells(line));
+            continue;
+        }
+        table = null;
         const item = line.match(/^\s*(?:[-•*]|\d+[.)])\s+(.*)$/);
         if (item) {
             if (!list) blocks.push((list = { list: [] }));
@@ -54,7 +66,32 @@ function Rich({ text }) {
         }
     }
     return blocks.map((b, i) =>
-        b.list ? (
+        b.table ? (
+            <div key={i} className="my-2 overflow-x-auto">
+                <table className="w-full border-collapse text-sm">
+                    <thead>
+                        <tr>
+                            {b.table[0].map((c, j) => (
+                                <th key={j} className="border-b border-line-2 px-2 py-1.5 text-left font-semibold text-ink-2">
+                                    {inline(c)}
+                                </th>
+                            ))}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {b.table.slice(1).map((r, j) => (
+                            <tr key={j}>
+                                {r.map((c, k) => (
+                                    <td key={k} className="border-b border-line px-2 py-1.5 align-top">
+                                        {inline(c)}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        ) : b.list ? (
             <ul key={i} className="my-1.5 grid gap-1 pl-4">
                 {b.list.map((li, j) => (
                     <li key={j} className="list-disc">
