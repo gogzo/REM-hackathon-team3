@@ -64,7 +64,7 @@ export default function ProjectShow({ project, mine }) {
 
             <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">
                 <div className="grid gap-6">
-                    <ProjectImage project={project} className="aspect-[16/10] border border-line" eager />
+                    <ProjectImage project={project} className="aspect-[16/10] border border-line" eager sizes="(min-width: 1024px) 580px, 100vw" />
                     <figure className="border border-line bg-surface">
                         <Elevation project={project} label={`${t('projects.drawing')}: ${project.progress}%`} className="aspect-[16/10] [&>svg]:size-full" />
                         <figcaption className="flex justify-between gap-3 border-t border-line px-3 py-2 text-sm text-ink-3">

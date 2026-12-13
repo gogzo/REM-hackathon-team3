@@ -20,10 +20,11 @@ export default function Projects({ projects, categories, filters, counts }) {
     const [q, setQ] = useState(filters.q ?? '');
     const first = useRef(true);
 
-    // Search is filtered server-side; wait for a pause in typing before asking.
+    // Search is filtered server-side; wait for a pause in typing before asking. The new results cross-fade in
+    // (a view transition) instead of the cards jumping into their new places.
     useEffect(() => {
         if (first.current) return void (first.current = false);
-        const timer = setTimeout(() => router.get(query({ ...filters, q }), {}, { preserveState: true, preserveScroll: true, replace: true }), 300);
+        const timer = setTimeout(() => router.get(query({ ...filters, q }), {}, { preserveState: true, preserveScroll: true, replace: true, viewTransition: true }), 300);
         return () => clearTimeout(timer);
     }, [q]);
 
@@ -48,7 +49,7 @@ export default function Projects({ projects, categories, filters, counts }) {
                     <input id="project-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('projects.search')} className="input pl-11" />
                 </div>
                 <nav aria-label={t('projects.category')} className="-mx-5 flex scroll-px-5 gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
-                    <Link href={query({ ...filters, q, category: '' })} preserveScroll aria-current={!filters.category ? 'page' : undefined} className={chip(!filters.category)}>
+                    <Link href={query({ ...filters, q, category: '' })} preserveScroll viewTransition aria-current={!filters.category ? 'page' : undefined} className={chip(!filters.category)}>
                         {t('projects.all_categories')}
                     </Link>
                     {categories.map((c) => (
@@ -56,6 +57,7 @@ export default function Projects({ projects, categories, filters, counts }) {
                             key={c.id}
                             href={query({ ...filters, q, category: c.slug })}
                             preserveScroll
+                            viewTransition
                             aria-current={filters.category === c.slug ? 'page' : undefined}
                             className={chip(filters.category === c.slug)}
                         >
@@ -66,15 +68,17 @@ export default function Projects({ projects, categories, filters, counts }) {
                 </nav>
             </div>
 
-            {projects.data.length === 0 ? (
-                <EmptyState icon={BuildingsIcon} title={t('projects.empty_title')} text={t('projects.empty_text')} className="mt-6" />
-            ) : (
-                <div className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-                    {projects.data.map((project) => (
-                        <ProjectCard key={project.id} project={project} />
-                    ))}
-                </div>
-            )}
+            <div className="vt-results">
+                {projects.data.length === 0 ? (
+                    <EmptyState icon={BuildingsIcon} title={t('projects.empty_title')} text={t('projects.empty_text')} className="mt-6" />
+                ) : (
+                    <div className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                        {projects.data.map((project) => (
+                            <ProjectCard key={project.id} project={project} />
+                        ))}
+                    </div>
+                )}
+            </div>
             <Pagination meta={projects.meta} links={projects.links} />
         </PortalLayout>
     );

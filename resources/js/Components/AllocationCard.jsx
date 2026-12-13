@@ -1,5 +1,5 @@
 import { LockSimpleIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react';
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import CategoryIcon from '@/Components/CategoryIcon';
 import useT from '@/hooks/useT';
 import { formatEur, formatPct } from '@/lib/format';
@@ -10,13 +10,16 @@ import { colorFor, patternFor } from '@/lib/patterns';
  * a ruler slider in 5% steps, and − / + buttons so dragging is never the only way (WCAG 2.5.7).
  * Money REM already uses in this category's projects (`lockedAmount`) keeps the category in the plan
  * and sets the lowest percent (`minPercent`).
+ *
+ * `onToggle(id)` and `onPercent(id, value, clamp)` take the category id, so the page can pass the same functions
+ * to every card and a keystroke redraws only the card that changed.
  */
-export default function AllocationCard({ category, selected, percent = 0, amount = 0, minPercent = 0, lockedAmount = 0, onToggle, onPercent, onFocusRange, error }) {
+function AllocationCard({ category, selected, percent = 0, amount = 0, minPercent = 0, lockedAmount = 0, onToggle, onPercent, onFocusRange, error }) {
     const { t, locale, pick } = useT();
     const id = useId();
     const name = pick(category, 'name');
     const short = pick(category, 'short');
-    const step = (d) => onPercent(Math.max(minPercent, Math.min(100, percent + d)));
+    const step = (d) => onPercent(category.id, Math.max(minPercent, Math.min(100, percent + d)));
     const pinned = selected && lockedAmount > 0;
 
     return (
@@ -34,14 +37,15 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                     </p>
                     <label className="switch -my-1 shrink-0">
                         <span className="hidden min-[340px]:inline">{t('plan.in_plan')}</span>
-                        <input type="checkbox" className="sr-only" checked={selected} disabled={pinned} onChange={onToggle} aria-label={`${name}, ${t('plan.in_plan')}`} />
+                        <input type="checkbox" className="sr-only" checked={selected} disabled={pinned} onChange={() => onToggle(category.id)} aria-label={`${name}, ${t('plan.in_plan')}`} />
                         <span className="track" aria-hidden="true" />
                     </label>
                 </div>
             </div>
 
-            {selected && (
-                <>
+            {/* Opens smoothly when the category is switched on (and is not focusable while closed). */}
+            <div className={`reveal ${selected ? 'is-open' : ''}`} inert={!selected}>
+                <div>
                     <div className="mt-2 flex min-h-12 items-center gap-3">
                         <label htmlFor={`${id}-num`} className="sr-only">
                             {t('plan.percent_exact_for', { name })}
@@ -55,8 +59,8 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                                 max={100}
                                 value={percent}
                                 // While typing, no minimum is forced ("45" must not become "20" at the "4"); it applies on leaving.
-                                onChange={(e) => onPercent(e.target.value, false)}
-                                onBlur={() => onPercent(percent, true)}
+                                onChange={(e) => onPercent(category.id, e.target.value, false)}
+                                onBlur={() => onPercent(category.id, percent, true)}
                                 onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
                                 className="figure w-[3.2ch] bg-transparent text-right text-[30px] leading-none text-ink outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                             />
@@ -84,7 +88,7 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                                 step={5}
                                 value={percent}
                                 aria-valuetext={`${percent}%, ${formatEur(amount, locale)}`}
-                                onChange={(e) => onPercent(e.target.value)}
+                                onChange={(e) => onPercent(category.id, e.target.value)}
                                 onFocus={() => onFocusRange?.(category.id)}
                                 onBlur={() => onFocusRange?.(null)}
                             />
@@ -100,8 +104,10 @@ export default function AllocationCard({ category, selected, percent = 0, amount
                         </p>
                     )}
                     {error && <p className="mt-2 text-sm text-warn">{error}</p>}
-                </>
-            )}
+                </div>
+            </div>
         </li>
     );
 }
+
+export default memo(AllocationCard);

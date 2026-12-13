@@ -13,13 +13,19 @@
                 if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
             } catch (e) {}
         </script>
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=manrope:400,500,600,700,800&display=swap" rel="stylesheet">
+        {{-- Manrope is served from this site (see resources/css/app.css); fetch it alongside the scripts, so the
+             first paint already uses it and nothing reflows when it arrives. --}}
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ Vite::asset('node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') }}">
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ Vite::asset('node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2') }}">
         @viteReactRefresh
-        @vite('resources/js/app.jsx')
+        {{-- The current page's code is fetched together with the app, not only after the app has started. --}}
+        @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])
+        <link rel="preconnect" href="https://images.unsplash.com">
         @inertiaHead
     </head>
     <body class="bg-bg font-sans text-ink antialiased">
-        @inertia
+        {{-- The same markup as @inertia (this app has no SSR), but with the page data as plain UTF-8: escaped
+             Cyrillic doubled its size. JSON_HEX_TAG keeps a "</script>" inside the data from closing the tag. --}}
+        <script data-page="app" type="application/json">{!! json_encode($page, JSON_HEX_TAG | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script><div id="app"></div>
     </body>
 </html>

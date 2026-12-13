@@ -14,13 +14,18 @@ const MK_NUMBER_TAG = supports('mk-MK') ? 'mk-MK' : 'de-DE';
 
 export const localeTag = (locale) => (locale === 'en' ? 'en-IE' : MK_NUMBER_TAG);
 
+// Building an Intl.NumberFormat is slow and the plan screen formats dozens of amounts on every keystroke,
+// so each formatter is made once per language and reused.
+const formatters = new Map();
+const formatter = (key, make) => {
+    if (!formatters.has(key)) formatters.set(key, make());
+    return formatters.get(key);
+};
+
 /** mk → "200.000 €", en → "€200,000". */
 export function formatEur(n, locale = 'mk') {
-    return new Intl.NumberFormat(localeTag(locale), {
-        style: 'currency',
-        currency: 'EUR',
-        maximumFractionDigits: 0,
-    }).format(Number(n) || 0);
+    const tag = localeTag(locale);
+    return formatter(`eur:${tag}`, () => new Intl.NumberFormat(tag, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 })).format(Number(n) || 0);
 }
 
 // The interface language, kept in step by useT(), so formatPct() needs no locale argument at every call site.
@@ -50,12 +55,20 @@ export function formatDayMonth(iso, locale = CURRENT) {
 }
 
 export function formatNumber(n, locale = 'mk') {
-    return new Intl.NumberFormat(localeTag(locale), { maximumFractionDigits: 0 }).format(Number(n) || 0);
+    const tag = localeTag(locale);
+    return formatter(`num:${tag}`, () => new Intl.NumberFormat(tag, { maximumFractionDigits: 0 })).format(Number(n) || 0);
 }
 
 /** mk → "1.12.2026" (numeric, so it never depends on Macedonian month names), en → "1 Dec 2026". */
 export function formatDate(iso, locale = 'mk') {
     if (!iso) return '';
-    const options = locale === 'en' ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'numeric', year: 'numeric' };
-    return new Intl.DateTimeFormat(locale === 'en' ? 'en-IE' : 'de-DE', options).format(new Date(iso));
+    const en = locale === 'en';
+    const make = () => new Intl.DateTimeFormat(en ? 'en-IE' : 'de-DE', en ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'numeric', year: 'numeric' });
+    return formatter(`date:${en ? 'en' : 'mk'}`, make).format(new Date(iso));
+}
+
+/** Hours and minutes ("14:05"). */
+export function formatTime(iso, locale = 'mk') {
+    const tag = localeTag(locale);
+    return formatter(`time:${tag}`, () => new Intl.DateTimeFormat(tag, { timeStyle: 'short' })).format(new Date(iso));
 }

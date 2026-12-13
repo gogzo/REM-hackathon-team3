@@ -6,15 +6,16 @@ const DEPTH = 58; // how far the pocket reaches down
 const FILLET = 10; // the soft turn where the top line bends into the pocket
 const BOTTOM = 18; // the pocket's rounded bottom
 
-// The pocket slides from the tab you came from; the layout remounts on every visit, so remember it here.
-let lastCenter = null;
-
-/** The bar's top edge: straight, then down around the active tab and back up. */
-function edge(width, cx, pocket) {
-    const l = cx - pocket / 2;
-    const r = cx + pocket / 2;
+/**
+ * The bar's top edge with the pocket centred on x = 0, reaching `reach` to each side. The drawing never
+ * changes while the pocket moves: it is slid sideways with a CSS transform, which the browser runs off the
+ * main thread, so the slide stays smooth while the next page is being rendered.
+ */
+function edge(reach, pocket) {
+    const l = -pocket / 2;
+    const r = pocket / 2;
     return [
-        `M0 0.75 H${l - FILLET}`,
+        `M${-reach} 0.75 H${l - FILLET}`,
         `A${FILLET} ${FILLET} 0 0 1 ${l} ${FILLET}`,
         `V${DEPTH - BOTTOM}`,
         `A${BOTTOM} ${BOTTOM} 0 0 0 ${l + BOTTOM} ${DEPTH}`,
@@ -22,11 +23,9 @@ function edge(width, cx, pocket) {
         `A${BOTTOM} ${BOTTOM} 0 0 0 ${r} ${DEPTH - BOTTOM}`,
         `V${FILLET}`,
         `A${FILLET} ${FILLET} 0 0 1 ${r + FILLET} 0.75`,
-        `H${width}`,
+        `H${reach}`,
     ].join(' ');
 }
-
-const ease = (t) => 1 - (1 - t) ** 3;
 
 /**
  * Phone navigation. The active tab sits in a pocket cut into the bar, so it reads as part of the page
@@ -36,90 +35,58 @@ const ease = (t) => 1 - (1 - t) ** 3;
 export default function TabBar({ items, activeIndex, currentIndex = activeIndex, label, t }) {
     const navRef = useRef(null);
     const listRef = useRef(null);
-    const fillRef = useRef(null);
-    const pocketRef = useRef(null);
-    const lineRef = useRef(null);
-    const posRef = useRef(lastCenter); // where the pocket is drawn right now (also mid-slide)
-    const [geo, setGeo] = useState(null); // { width, cx, pocket } at rest
+    const [geo, setGeo] = useState(null); // { width, pocket, centers: [x of each tab] }
+    const [animate, setAnimate] = useState(false); // off while placing for the first time or after a resize
 
+    // Measure once and again only when the bar's width really changes (rotation, window resize).
     useLayoutEffect(() => {
         const nav = navRef.current;
         const list = listRef.current;
         if (!nav || !list) return undefined;
         let frame = 0;
-
-        const target = () => {
-            const li = list.children[activeIndex];
-            if (!li) return null;
+        let width = -1;
+        const measure = () => {
             const n = nav.getBoundingClientRect();
-            const b = li.getBoundingClientRect();
-            // Wide enough for the label too (e.g. "Инвеститори"), but never much wider than the tab.
-            const label = li.querySelector('[data-label]')?.getBoundingClientRect().width ?? 0;
-            const pocket = Math.min(Math.max(Math.min(b.width - 8, 84), label + 16), b.width + 18);
-            return { width: n.width, cx: b.left - n.left + b.width / 2, pocket };
+            if (Math.abs(n.width - width) < 0.5) return;
+            width = n.width;
+            const tabs = [...list.children].map((li) => {
+                const b = li.getBoundingClientRect();
+                const text = li.querySelector('[data-label]')?.getBoundingClientRect().width ?? 0;
+                return { cx: b.left - n.left + b.width / 2, w: b.width, text };
+            });
+            // One pocket size for every tab (wide enough for the longest label), so only its position changes.
+            const pocket = Math.max(...tabs.map((tab) => Math.min(Math.max(Math.min(tab.w - 8, 84), tab.text + 16), tab.w + 18)));
+            setAnimate(false);
+            setGeo({ width: n.width, pocket, centers: tabs.map((tab) => tab.cx) });
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => requestAnimationFrame(() => setAnimate(true)));
         };
-
-        // The slide draws straight into the SVG (no React render per frame), so it stays smooth on slow phones.
-        const draw = (width, cx, pocket) => {
-            const line = edge(width, cx, pocket);
-            fillRef.current?.setAttribute('d', `${line} V${BAR} H0 Z`);
-            pocketRef.current?.setAttribute('d', `${line} V0 H0 Z`);
-            lineRef.current?.setAttribute('d', line);
-        };
-
-        const place = (animate) => {
-            const to = target();
-            if (!to) return setGeo(null);
-            const from = posRef.current;
-            lastCenter = to.cx;
-            const still = !animate || from === null || Math.abs(from - to.cx) < 1 || !fillRef.current || matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (still) {
-                posRef.current = to.cx;
-                draw(to.width, to.cx, to.pocket); // in case a slide was cut short mid-way
-                return setGeo(to);
-            }
-            const start = performance.now();
-            const step = (now) => {
-                const k = ease(Math.min(1, (now - start) / 420));
-                posRef.current = from + (to.cx - from) * k;
-                draw(to.width, posRef.current, to.pocket);
-                if (k < 1) frame = requestAnimationFrame(step);
-                else setGeo(to);
-            };
-            frame = requestAnimationFrame(step);
-        };
-
-        place(true);
-        placeRef.current = place;
-        return () => cancelAnimationFrame(frame); // a new tap takes over from where the pocket is now
-    }, [activeIndex]);
-
-    // Only a real change of width re-places the pocket. (ResizeObserver also reports once when it starts
-    // observing; reacting to that would cut every slide short, so the first report is ignored.)
-    const placeRef = useRef(null);
-    useLayoutEffect(() => {
-        const nav = navRef.current;
-        if (!nav) return undefined;
-        let width = nav.getBoundingClientRect().width;
-        const ro = new ResizeObserver(([entry]) => {
-            const w = entry.contentRect.width;
-            if (Math.abs(w - width) < 0.5) return;
-            width = w;
-            placeRef.current?.(false);
-        });
+        measure();
+        const ro = new ResizeObserver(measure);
         ro.observe(nav);
-        return () => ro.disconnect();
+        return () => {
+            ro.disconnect();
+            cancelAnimationFrame(frame);
+        };
     }, []);
 
-    const line = geo ? edge(geo.width, geo.cx, geo.pocket) : null;
+    const cx = geo?.centers[activeIndex];
+    const line = geo ? edge(geo.width + geo.pocket, geo.pocket) : null;
 
     return (
         <nav ref={navRef} aria-label={label} className="tabbar fixed inset-x-0 bottom-0 z-30 lg:hidden">
-            {line ? (
-                <svg className="tabbar__bg" width={geo.width} height={BAR} viewBox={`0 0 ${geo.width} ${BAR}`} aria-hidden="true">
-                    <path ref={fillRef} className="tabbar__fill" d={`${line} V${BAR} H0 Z`} />
-                    <path ref={pocketRef} className="tabbar__pocket" d={`${line} V0 H0 Z`} />
-                    <path ref={lineRef} className="tabbar__line" d={line} />
+            {line && cx !== undefined ? (
+                <svg
+                    className={`tabbar__bg ${animate ? 'is-animated' : ''}`}
+                    width="1"
+                    height={BAR}
+                    style={{ transform: `translateX(${cx}px)` }}
+                    data-pocket={geo.pocket}
+                    aria-hidden="true"
+                >
+                    <path className="tabbar__fill" d={`${line} V${BAR} H${-(geo.width + geo.pocket)} Z`} />
+                    <path className="tabbar__pocket" d={`${line} V0 H${-(geo.width + geo.pocket)} Z`} />
+                    <path className="tabbar__line" d={line} />
                 </svg>
             ) : (
                 <span className="tabbar__plain" aria-hidden="true" />
@@ -152,7 +119,8 @@ export default function TabBar({ items, activeIndex, currentIndex = activeIndex,
                                     {inner}
                                 </button>
                             ) : (
-                                <Link href={item.href} prefetch="mount" cacheFor="1m" aria-current={i === currentIndex ? 'page' : undefined} className={className}>
+                                // The pages are prefetched by the shell when the browser is idle (useNavTransition).
+                                <Link href={item.href} aria-current={i === currentIndex ? 'page' : undefined} className={className}>
                                     {inner}
                                 </Link>
                             )}

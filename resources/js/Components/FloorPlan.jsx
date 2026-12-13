@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
 import { layoutPlan } from '@/lib/floorplan';
 
 /**
@@ -19,7 +19,7 @@ function partsOf(room, w, h) {
     return layoutPlan(items, 4, 4, w - 8, h - 8).filter((p) => p.id !== 'rest');
 }
 
-export default function FloorPlan({ rooms, draft = false, mini = false, highlight = null, highlightPart = null, labels = {}, ariaLabel, className = '' }) {
+function FloorPlan({ rooms, draft = false, mini = false, highlight = null, highlightPart = null, labels = {}, ariaLabel, className = '' }) {
     const ref = useRef(null);
     const [size, setSize] = useState({ w: 0, h: 0 });
 
@@ -97,3 +97,6 @@ export default function FloorPlan({ rooms, draft = false, mini = false, highligh
         </div>
     );
 }
+
+// Redrawn only when its rooms or labels change, not on every keystroke elsewhere on the page.
+export default memo(FloorPlan);

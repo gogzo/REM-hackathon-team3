@@ -1,5 +1,5 @@
 import { ArrowCounterClockwiseIcon, EqualsIcon, PencilSimpleLineIcon, ShieldCheckIcon } from '@phosphor-icons/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import AllocationCard from '@/Components/AllocationCard';
 import CapitalDisplay from '@/Components/CapitalDisplay';
 import FloorPlan from '@/Components/FloorPlan';
@@ -44,21 +44,26 @@ export default function Investments({ capital, categories, projects, plan }) {
     const drawnAsDraft = !submitted || form.isDirty;
     const onProjects = step === 'projects';
 
-    const rooms = categories
-        .filter((c) => c.id in draft.allocations)
-        .map((c) => {
-            const percent = draft.allocations[c.id] ?? 0;
-            const info = draft.byCategory[c.id];
-            return {
-                id: c.id,
-                label: pick(c, 'short'),
-                percent,
-                amount: formatEur(amount(draft.capital, percent), locale),
-                pattern: patternFor(c),
-                budget: info.budget,
-                parts: onProjects ? info.projects.map((p) => ({ id: p.id, v: draft.amounts[p.id] ?? 0, locked: (draft.locked[p.id] ?? 0) > 0 })) : [],
-            };
-        });
+    const { allocations, byCategory, amounts, locked } = draft;
+    const rooms = useMemo(
+        () =>
+            categories
+                .filter((c) => c.id in allocations)
+                .map((c) => {
+                    const percent = allocations[c.id] ?? 0;
+                    const info = byCategory[c.id];
+                    return {
+                        id: c.id,
+                        label: pick(c, 'short'),
+                        percent,
+                        amount: formatEur(amount(draft.capital, percent), locale),
+                        pattern: patternFor(c),
+                        budget: info.budget,
+                        parts: onProjects ? info.projects.map((p) => ({ id: p.id, v: amounts[p.id] ?? 0, locked: (locked[p.id] ?? 0) > 0 })) : [],
+                    };
+                }),
+        [categories, allocations, byCategory, amounts, locked, onProjects, draft.capital, pick, locale],
+    );
     const planLabel = t('plan.aria', { list: rooms.filter((r) => r.percent > 0).map((r) => `${r.label} ${r.percent}%`).join(', ') || t('plan.pick_first') });
 
     const setPercent = (id, value, clamp) => {
@@ -69,6 +74,15 @@ export default function Investments({ capital, categories, projects, plan }) {
         setLastChanged(id);
         draft.toggle(id);
     };
+    // The same two functions for every card (they always call the latest draft), so a keystroke in one
+    // category redraws only that card, not all of them.
+    const latest = useRef(null);
+    latest.current = { setPercent, toggle };
+    const onPercent = useCallback((id, value, clamp) => latest.current.setPercent(id, value, clamp), []);
+    const onToggle = useCallback((id) => latest.current.toggle(id), []);
+    // The drawings follow a moment later than the field being typed in, so typing never waits for them.
+    const drawnRooms = useDeferredValue(rooms);
+    const planLabels = useMemo(() => ({ free: t('plan.free'), over: t('plan.over'), empty: t('plan.pick_first') }), [t]);
     const showLast = () => {
         const id = lastChanged && lastChanged in draft.allocations ? lastChanged : rooms.slice().sort((a, b) => b.percent - a.percent)[0]?.id;
         const row = id && document.getElementById(`cat-${id}`);
@@ -132,12 +146,12 @@ export default function Investments({ capital, categories, projects, plan }) {
 
                     <div ref={planRef} className="mt-6">
                         <FloorPlan
-                            rooms={rooms}
+                            rooms={drawnRooms}
                             draft={drawnAsDraft}
                             highlight={onProjects ? null : focusId}
                             highlightPart={focusPart}
                             ariaLabel={planLabel}
-                            labels={{ free: t('plan.free'), over: t('plan.over'), empty: t('plan.pick_first') }}
+                            labels={planLabels}
                         />
                     </div>
                     {onProjects && (
@@ -151,16 +165,19 @@ export default function Investments({ capital, categories, projects, plan }) {
                         </p>
                     )}
 
-                    {changed && (
-                        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2">
-                            <PencilSimpleLineIcon aria-hidden="true" />
-                            {t('plan.changed')}
-                            <button type="button" onClick={() => form.reset()} className="inline-flex min-h-9 items-center gap-1 font-bold text-ink underline underline-offset-2">
-                                <ArrowCounterClockwiseIcon aria-hidden="true" />
-                                {t('plan.restore')}
-                            </button>
-                        </p>
-                    )}
+                    {/* Slides open on the first change, instead of pushing the list below down in one jump. */}
+                    <div className={`reveal ${changed ? 'is-open' : ''}`} inert={!changed}>
+                        <div>
+                            <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-2">
+                                <PencilSimpleLineIcon aria-hidden="true" />
+                                {t('plan.changed')}
+                                <button type="button" onClick={() => form.reset()} className="inline-flex min-h-9 items-center gap-1 font-bold text-ink underline underline-offset-2">
+                                    <ArrowCounterClockwiseIcon aria-hidden="true" />
+                                    {t('plan.restore')}
+                                </button>
+                            </p>
+                        </div>
+                    </div>
 
                     <p className="mt-4 flex items-baseline justify-between gap-3 text-sm text-ink-2">
                         <span>{t('plan.weighted_return')}</span>
@@ -179,7 +196,7 @@ export default function Investments({ capital, categories, projects, plan }) {
                     <PlanDock
                         step={step}
                         calc={calc}
-                        rooms={rooms}
+                        rooms={drawnRooms}
                         capital={capital}
                         inProjects={draft.inProjects}
                         overBudget={draft.overBudget.length > 0}
@@ -203,8 +220,13 @@ export default function Investments({ capital, categories, projects, plan }) {
                             </h2>
                             <p className="mt-1 text-sm text-ink-2 lg:text-base">{onProjects ? t('plan.projects_hint') : t('plan.sectors_hint')}</p>
                         </div>
-                        {!onProjects && Object.keys(draft.allocations).length >= 2 && calc.totalPercent !== 100 && (
-                            <button type="button" onClick={draft.spreadEvenly} className="btn-quiet">
+                        {/* Keeps its place when not needed (hidden, not removed), so the heading does not change height. */}
+                        {!onProjects && (
+                            <button
+                                type="button"
+                                onClick={draft.spreadEvenly}
+                                className={`btn-quiet ${Object.keys(draft.allocations).length >= 2 && calc.totalPercent !== 100 ? '' : 'invisible'}`}
+                            >
                                 <EqualsIcon aria-hidden="true" /> {t('plan.split_evenly')}
                             </button>
                         )}
@@ -243,8 +265,8 @@ export default function Investments({ capital, categories, projects, plan }) {
                                         amount={amount(draft.capital, percent)}
                                         minPercent={draft.minPercent(category.id)}
                                         lockedAmount={draft.byCategory[category.id]?.locked ?? 0}
-                                        onToggle={() => toggle(category.id)}
-                                        onPercent={(value, clamp) => setPercent(category.id, value, clamp)}
+                                        onToggle={onToggle}
+                                        onPercent={onPercent}
                                         onFocusRange={setFocusId}
                                     />
                                 );

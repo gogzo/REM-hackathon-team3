@@ -14,7 +14,7 @@ export default function ProjectCard({ project }) {
 
     return (
         <article className="group relative flex flex-col">
-            <ProjectImage project={project} className="aspect-[16/10] border border-line" credit={false} />
+            <ProjectImage project={project} className="aspect-[16/10] border border-line" credit={false} sizes="(min-width: 1024px) 340px, (min-width: 640px) 50vw, 100vw" />
             <p className="mt-2 flex items-center gap-2 text-sm text-ink-2">
                 <span className={`swatch ${patternFor(project.category)}`} aria-hidden="true" />
                 {pick(project.category, 'short')}

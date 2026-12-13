@@ -73,8 +73,6 @@ export default function PortalShell({ children }) {
                                 <li key={item.href} data-nav className="relative">
                                     <Link
                                         href={item.href}
-                                        prefetch="mount"
-                                        cacheFor={TAB_CACHE}
                                         aria-current={i === current ? 'page' : undefined}
                                         className={`flex min-h-12 items-center gap-3.5 px-3 text-base transition-colors duration-200 ${active ? 'font-bold text-ink' : 'font-medium text-ink-3 hover:text-ink'}`}
                                     >
@@ -97,7 +95,7 @@ export default function PortalShell({ children }) {
 
             <div className="lg:pl-[248px]">
                 {/* Top bar: brand and language on phones; profile shortcut everywhere. */}
-                <header className="sticky top-0 z-20 border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+                <header className="sticky top-0 z-20 border-b border-line bg-bg pt-[env(safe-area-inset-top)]">
                     <div className="mx-auto flex h-14 max-w-[1120px] items-center gap-2 px-5 lg:px-10">
                         <span className="lg:hidden">
                             <Brand />
