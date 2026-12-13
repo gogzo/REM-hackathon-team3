@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { DRAFT_EVENT, DRAFT_KEY } from '@/Components/AssistantPanel';
 import { amount, computePlan } from '@/lib/plan';
 
 export const NEW_CATEGORY_PERCENT = 10;
@@ -35,6 +36,29 @@ export default function usePlanDraft(plan, categories, projects, capital) {
             (plan?.projects ?? []).filter((p) => p.status === 'active').map((p) => [p.project_id, p.amount]),
         ),
     });
+
+    // REM Помошник can pre-fill the form (prepare_plan_draft). It only fills it in: nothing is sent until the
+    // investor presses "Send the plan". Categories REM no longer offers are left out, as above.
+    useEffect(() => {
+        const apply = () => {
+            let draft;
+            try {
+                draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? 'null');
+            } catch {
+                draft = null;
+            }
+            sessionStorage.removeItem(DRAFT_KEY);
+            if (!draft) return;
+            form.setData({
+                allocations: Object.fromEntries((draft.allocations ?? []).filter((a) => activeIds.has(a.category_id)).map((a) => [a.category_id, a.percent])),
+                projects: Object.fromEntries((draft.projects ?? []).filter((p) => p.amount > 0).map((p) => [p.project_id, p.amount])),
+            });
+        };
+        apply();
+        window.addEventListener(DRAFT_EVENT, apply);
+        return () => window.removeEventListener(DRAFT_EVENT, apply);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- once per page; `form` and the categories are stable for it
+    }, []);
 
     const { allocations } = form.data;
     const amounts = form.data.projects;

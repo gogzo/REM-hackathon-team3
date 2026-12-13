@@ -39,6 +39,8 @@ npm run build
 
 **Admin (`/admin`)**: Overview · Plans (filter, detail, admin note, *Mark as reviewed*) · Investors (create, edit, set capital, enable/disable; there is no self sign-up) · Categories · Projects with nested updates and a "Funds are in use" switch that locks investors' money in that project · read-only Audit log.
 
+**REM Помошник (`/portal`, top bar)**: a chat assistant that explains the investor's plan and figures, runs what-if simulations and can pre-fill the plan form (the investor still sends it). Uses Groq by default (free tier); needs `GROQ_API_KEY` in `.env`; see [docs/assistant.md](docs/assistant.md).
+
 Every performance figure is tagged *Historical*, *Target*, *Simulated* or *Actual*.
 
 ## Documentation
@@ -46,6 +48,7 @@ Every performance figure is tagged *Historical*, *Target*, *Simulated* or *Actua
 | Document | Contents |
 |---|---|
 | [docs/setup.md](docs/setup.md) | Local setup, demo logins, settings |
+| [docs/assistant.md](docs/assistant.md) | REM Помошник: using it, setting up the API key, how it works |
 | [docs/deployment.md](docs/deployment.md) | VPS deployment: nginx, HTTPS, production `.env`, caches, queue worker |
 | [docs/database-schema.md](docs/database-schema.md) | Tables, columns, relations, how figures are derived |
 | [docs/access-control.md](docs/access-control.md) | Roles, middleware, policies, what each role sees, audit trail |
@@ -60,7 +63,9 @@ app/Http/Controllers/{Auth,Portal,Admin}   thin controllers
 app/Http/Requests/{Auth,Portal,Admin}      all validation
 app/Http/Resources[/Admin]                 the only shape data leaves the server in
 app/Policies                               InvestmentPlanPolicy, ProjectPolicy
-app/Services                               PlanCalculator, Auditor
+app/Services                               PlanCalculator, PlanRules, Auditor
+app/Services/Assistant                     REM Помошник: tool loop, tools, Groq and Gemini clients
+resources/prompts/assistant.txt            the assistant's system prompt
 resources/js/Pages/{Auth,Portal,Admin}     Inertia pages
 resources/js/Components                    shared UI (FigureTag, AllocationCard, DataTable…)
 resources/js/hooks, resources/js/lib       useT, usePlanDraft; formatting and plan maths
