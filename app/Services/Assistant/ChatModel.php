@@ -3,7 +3,7 @@
 namespace App\Services\Assistant;
 
 /**
- * One request to the language model. Bound to GeminiChatModel; tests bind a fake.
+ * One request to the language model. Bound to GroqChatModel or GeminiChatModel (ASSISTANT_PROVIDER); tests bind a fake.
  *
  * $messages is provider-neutral; each entry is one of:
  *   ['role' => 'user', 'content' => string]

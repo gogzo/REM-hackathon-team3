@@ -9,6 +9,7 @@ use App\Models\ProjectUpdate;
 use App\Models\User;
 use App\Services\Assistant\ChatModel;
 use App\Services\Assistant\GeminiChatModel;
+use App\Services\Assistant\GroqChatModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -19,8 +20,11 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        // The assistant's language model. Tests swap in a fake.
-        $this->app->singleton(ChatModel::class, GeminiChatModel::class);
+        // The assistant's language model, chosen by ASSISTANT_PROVIDER. Tests swap in a fake.
+        $this->app->singleton(ChatModel::class, fn () => match (config('services.assistant.provider')) {
+            'gemini' => new GeminiChatModel,
+            default => new GroqChatModel,
+        });
     }
 
     public function boot(): void

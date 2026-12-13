@@ -36,9 +36,19 @@ return [
     ],
 
     // REM Помошник, the investor portal's assistant. The key lives only here, on the server.
+    // Which model service the assistant uses: groq or gemini.
+    'assistant' => [
+        'provider' => env('ASSISTANT_PROVIDER', 'groq'),
+    ],
+
+    'groq' => [
+        'key' => env('GROQ_API_KEY'),
+        'model' => env('GROQ_MODEL', 'openai/gpt-oss-120b'),
+    ],
+
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
-        'model' => env('ASSISTANT_MODEL', 'gemini-flash-latest'),
+        'model' => env('GEMINI_MODEL', 'gemini-flash-latest'),
     ],
 
 ];

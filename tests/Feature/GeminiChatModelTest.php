@@ -19,7 +19,7 @@ class GeminiChatModelTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['services.gemini.key' => 'test-key', 'services.gemini.model' => 'gemini-test']);
+        config(['services.assistant.provider' => 'gemini', 'services.gemini.key' => 'test-key', 'services.gemini.model' => 'gemini-test']);
     }
 
     private function respond(array $messages = [['role' => 'user', 'content' => 'Hi']]): array

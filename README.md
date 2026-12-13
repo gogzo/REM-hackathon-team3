@@ -39,7 +39,7 @@ npm run build
 
 **Admin (`/admin`)**: Overview · Plans (filter, detail, admin note, *Mark as reviewed*) · Investors (create, edit, set capital, enable/disable; there is no self sign-up) · Categories · Projects with nested updates and a "Funds are in use" switch that locks investors' money in that project · read-only Audit log.
 
-**REM Помошник (`/portal`, top bar)**: a chat assistant that explains the investor's plan and figures, runs what-if simulations and can pre-fill the plan form (the investor still sends it). Uses Google Gemini; needs `GEMINI_API_KEY` in `.env` (with billing on); see [docs/assistant.md](docs/assistant.md).
+**REM Помошник (`/portal`, top bar)**: a chat assistant that explains the investor's plan and figures, runs what-if simulations and can pre-fill the plan form (the investor still sends it). Uses Groq by default (free tier); needs `GROQ_API_KEY` in `.env`; see [docs/assistant.md](docs/assistant.md).
 
 Every performance figure is tagged *Historical*, *Target*, *Simulated* or *Actual*.
 
@@ -64,7 +64,7 @@ app/Http/Requests/{Auth,Portal,Admin}      all validation
 app/Http/Resources[/Admin]                 the only shape data leaves the server in
 app/Policies                               InvestmentPlanPolicy, ProjectPolicy
 app/Services                               PlanCalculator, PlanRules, Auditor
-app/Services/Assistant                     REM Помошник: tool loop, tools, Gemini client
+app/Services/Assistant                     REM Помошник: tool loop, tools, Groq and Gemini clients
 resources/prompts/assistant.txt            the assistant's system prompt
 resources/js/Pages/{Auth,Portal,Admin}     Inertia pages
 resources/js/Components                    shared UI (FigureTag, AllocationCard, DataTable…)
