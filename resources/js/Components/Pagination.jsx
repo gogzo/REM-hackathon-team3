@@ -11,12 +11,12 @@ export default function Pagination({ meta, links }) {
             <p className="text-ink-2">{t('common.page_of', { page: meta.current_page, last: meta.last_page, total: meta.total })}</p>
             <div className="flex gap-2">
                 {links.prev ? (
-                    <Link href={links.prev} preserveScroll className="btn-secondary min-h-10 px-4">
+                    <Link prefetch href={links.prev} preserveScroll className="btn-secondary min-h-10 px-4">
                         {t('common.previous')}
                     </Link>
                 ) : null}
                 {links.next ? (
-                    <Link href={links.next} preserveScroll className="btn-secondary min-h-10 px-4">
+                    <Link prefetch href={links.next} preserveScroll className="btn-secondary min-h-10 px-4">
                         {t('common.next')}
                     </Link>
                 ) : null}

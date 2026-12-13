@@ -30,7 +30,7 @@ export default function InvestorsIndex({ investors, filters }) {
             align: 'right',
             render: (i) => (
                 <div className="flex justify-end gap-2">
-                    <Link href={`/admin/investors/${i.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">
+                    <Link prefetch href={`/admin/investors/${i.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">
                         {t('common.edit')}
                     </Link>
                     <button type="button" onClick={() => setToggling(i)} className="btn-secondary min-h-9 px-3 text-sm">
@@ -45,7 +45,7 @@ export default function InvestorsIndex({ investors, filters }) {
         <AdminLayout
             title={t('admin.nav.investors')}
             actions={
-                <Link href="/admin/investors/create" className="btn-primary">
+                <Link prefetch href="/admin/investors/create" className="btn-primary">
                     <PlusIcon aria-hidden="true" /> {t('admin.investors.new')}
                 </Link>
             }

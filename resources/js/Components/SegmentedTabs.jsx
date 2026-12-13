@@ -5,7 +5,7 @@ export default function SegmentedTabs({ tabs, label }) {
     return (
         <nav aria-label={label} className="grid w-full auto-cols-fr grid-flow-col border border-line-2 sm:inline-grid sm:w-auto">
             {tabs.map((tab, i) => (
-                <Link
+                <Link prefetch
                     key={tab.href}
                     href={tab.href}
                     preserveScroll

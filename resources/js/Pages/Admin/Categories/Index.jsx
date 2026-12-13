@@ -37,7 +37,7 @@ export default function CategoriesIndex({ categories }) {
             align: 'right',
             render: (c) => (
                 <div className="flex justify-end gap-2">
-                    <Link href={`/admin/categories/${c.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">{t('common.edit')}</Link>
+                    <Link prefetch href={`/admin/categories/${c.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">{t('common.edit')}</Link>
                     <DeleteButton url={`/admin/categories/${c.id}`} name={c.name_mk} />
                 </div>
             ),
@@ -48,7 +48,7 @@ export default function CategoriesIndex({ categories }) {
         <AdminLayout
             title={t('admin.nav.categories')}
             actions={
-                <Link href="/admin/categories/create" className="btn-primary">
+                <Link prefetch href="/admin/categories/create" className="btn-primary">
                     <PlusIcon aria-hidden="true" /> {t('admin.categories.new')}
                 </Link>
             }
