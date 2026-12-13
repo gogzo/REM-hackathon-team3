@@ -77,13 +77,13 @@ Then add categories, projects and investors from `/admin`.
 ## 5. Caches and permissions
 
 ```bash
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+php artisan optimize        # config, routes, events and views cached in one go
 sudo chown -R www-data:www-data storage bootstrap/cache
 ```
 
-Run the three cache commands again after every deployment (and after any `.env` change).
+Run `php artisan optimize` again after every deployment (and after any `.env` change). Keep PHP's OPcache on
+(it is on by default in `php8.3-fpm`): without it every request compiles the framework again and pages answer
+several times slower. `php artisan serve` is for development only: it handles one request at a time.
 
 ## 6. nginx
 
@@ -93,6 +93,22 @@ server {
     server_name portal.example.com;
     root /var/www/rem-invest/public;
     index index.php;
+
+    # Compress text: page data (JSON), scripts, styles, SVG. Fonts are already compressed (woff2).
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_types application/json application/javascript text/css image/svg+xml text/plain;
+
+    # Built assets have a content hash in their name, so the browser may keep them for a year.
+    location /build/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+        try_files $uri =404;
+    }
 
     location / {
         try_files $uri $uri/ /index.php?$query_string;
@@ -138,7 +154,7 @@ git pull
 composer install --no-dev --optimize-autoloader
 npm ci && npm run build
 php artisan migrate --force
-php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan optimize
 php artisan queue:restart
 php artisan up
 ```

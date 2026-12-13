@@ -63,8 +63,6 @@ function NavList({ shown, current, badges, t, onNavigate, focusable = true, mark
                         <li key={item.href} data-nav={i} className="relative">
                             <Link
                                 href={item.href}
-                                prefetch="mount"
-                                cacheFor="1m"
                                 onClick={onNavigate}
                                 tabIndex={focusable ? undefined : -1}
                                 aria-current={i === current ? 'page' : undefined}

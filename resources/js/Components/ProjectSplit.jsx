@@ -2,6 +2,7 @@ import { ArrowLineDownIcon, LockSimpleIcon, MinusIcon, PlusIcon, WarningIcon } f
 import { useId, useState } from 'react';
 import CategoryIcon from '@/Components/CategoryIcon';
 import Elevation from '@/Components/Elevation';
+import { sizedImage } from '@/lib/images';
 import useT from '@/hooks/useT';
 import { formatEur, formatNumber, formatPct } from '@/lib/format';
 import { colorFor, patternFor } from '@/lib/patterns';
@@ -15,7 +16,7 @@ function Thumb({ project }) {
             {failed ? (
                 <Elevation project={project} className="size-full [&>svg]:size-full" />
             ) : (
-                <img src={project.image_url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="size-full object-cover" />
+                <img src={sizedImage(project.image_url, 160)} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="size-full object-cover" />
             )}
         </span>
     );
@@ -116,19 +117,22 @@ function ProjectRow({ project, amount, locked, remaining, step, onAmount, onRest
                 >
                     <PlusIcon aria-hidden="true" />
                 </button>
-                {remaining > 0 && (
-                    <button type="button" onClick={onRest} className="btn-quiet min-h-11 shrink-0 px-2.5 text-sm" title={t('plan.fill_rest')}>
-                        <ArrowLineDownIcon aria-hidden="true" />
-                        <span className="sr-only min-[380px]:not-sr-only">{t('plan.rest')}</span>
-                    </button>
-                )}
+                {/* Always there (off when nothing is left), so the amount field keeps its width while typing. */}
+                <button type="button" onClick={onRest} disabled={remaining <= 0} className="btn-quiet min-h-11 shrink-0 px-2.5 text-sm disabled:opacity-35" title={t('plan.fill_rest')}>
+                    <ArrowLineDownIcon aria-hidden="true" />
+                    <span className="sr-only min-[380px]:not-sr-only">{t('plan.rest')}</span>
+                </button>
             </div>
 
-            {inUse && amount > locked && (
-                <p className="mt-2 flex items-start gap-1.5 text-sm font-semibold text-ink lg:text-sm">
-                    <WarningIcon className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
-                    {t('plan.will_lock', { n: formatEur(amount - locked, locale) })}
-                </p>
+            {inUse && (
+                <div className={`reveal ${amount > locked ? 'is-open' : ''}`} inert={amount <= locked}>
+                    <div>
+                        <p className="mt-2 flex items-start gap-1.5 text-sm font-semibold text-ink lg:text-sm">
+                            <WarningIcon className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                            {t('plan.will_lock', { n: formatEur(Math.max(0, amount - locked), locale) })}
+                        </p>
+                    </div>
+                </div>
             )}
             {locked > 0 && (
                 <p id={`${id}-lock`} className="mt-2 flex items-start gap-1.5 text-sm text-ink-2 lg:text-sm">
@@ -149,7 +153,7 @@ export default function ProjectSplit({ category, percent, info, amounts, locked,
     const share = info.budget > 0 ? Math.min(100, (info.assigned / info.budget) * 100) : 0;
 
     return (
-        <section aria-labelledby={`split-${category.id}`} className={`border-t-2 border-ink pt-4 pb-2 ${colorFor(category)}`} id={`split-${category.id}`}>
+        <section aria-labelledby={`split-${category.id}-h`} className={`border-t-2 border-ink pt-4 pb-2 ${colorFor(category)}`} id={`split-${category.id}`}>
             <div className="flex items-start gap-3">
                 <span className={`tint grid size-10 shrink-0 place-items-center border border-line-2 ${patternFor(category)}`} aria-hidden="true">
                     <span className="bg-bg p-[3px] text-lg leading-none">
@@ -157,7 +161,7 @@ export default function ProjectSplit({ category, percent, info, amounts, locked,
                     </span>
                 </span>
                 <div className="min-w-0 flex-1">
-                    <h3 id={`split-${category.id}`} className="text-xl leading-snug font-bold">
+                    <h3 id={`split-${category.id}-h`} className="text-xl leading-snug font-bold">
                         {pick(category, 'name')}
                     </h3>
                     <p className="text-sm text-ink-2">
@@ -169,7 +173,8 @@ export default function ProjectSplit({ category, percent, info, amounts, locked,
             <div className="mt-3 line-progress is-cat" data-tone={info.over ? 'over' : undefined} aria-hidden="true">
                 <span style={{ width: `${share}%` }} />
             </div>
-            <p className={`mt-1.5 text-sm ${info.over ? 'font-semibold text-warn' : 'text-ink-2'}`} aria-live="polite">
+            {/* Two lines reserved: the longer "over budget" message must not push the projects down while typing. */}
+            <p className={`mt-1.5 min-h-[2lh] text-sm ${info.over ? 'font-semibold text-warn' : 'text-ink-2'}`} aria-live="polite">
                 {info.over
                     ? t('plan.split_over', { n: formatEur(info.assigned - info.budget, locale) })
                     : t('plan.split_status', { assigned: formatEur(info.assigned, locale), rest: formatEur(info.remaining, locale) })}

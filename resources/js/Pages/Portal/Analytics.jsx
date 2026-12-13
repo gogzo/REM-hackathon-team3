@@ -1,9 +1,10 @@
 import { CaretDownIcon } from '@phosphor-icons/react';
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import AllocationBreakdown from '@/Components/AllocationBreakdown';
 import CategoryBars from '@/Components/CategoryBars';
 import DemoInsights from '@/Components/DemoInsights';
 import Disclaimer from '@/Components/Disclaimer';
+import { useFigureHint } from '@/Components/FigureTag';
 import useT from '@/hooks/useT';
 import PortalLayout from '@/Layouts/PortalLayout';
 import { formatPct } from '@/lib/format';
@@ -13,6 +14,8 @@ const KINDS = ['actual', 'historical', 'target', 'simulated'];
 
 export default function Analytics({ plan, categories }) {
     const { t, pick } = useT();
+    const { demo } = usePage().props;
+    const hint = useFigureHint();
     const selected = new Set((plan?.allocations ?? []).map((a) => a.category_id));
     const contributions = (plan?.allocations ?? []).map((a) => ({ id: a.category_id, name: pick(a.category, 'short'), value: a.contribution, pattern: patternFor(a.category) }));
 
@@ -90,13 +93,13 @@ export default function Analytics({ plan, categories }) {
                         <div className="grid gap-2 pb-4 text-base leading-relaxed text-ink-2">
                             {KINDS.map((k) => (
                                 <p key={k}>
-                                    <b className="font-semibold text-ink">{t(`figure.${k}`)}:</b> {t(`figure.${k}.hint`)}
+                                    <b className="font-semibold text-ink">{t(`figure.${k}`)}:</b> {hint(k)}
                                 </p>
                             ))}
                             <p>{t('analytics.method.amounts')}</p>
                             <p>{t('analytics.method.weighted')}</p>
                             <p>{t('analytics.method.labels')}</p>
-                            <p>{t('analytics.method.demo')}</p>
+                            {demo && <p>{t('analytics.method.demo')}</p>}
                         </div>
                     </details>
                 </div>

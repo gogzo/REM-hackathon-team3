@@ -120,6 +120,28 @@ class PortalPagesTest extends TestCase
         $this->assertStringNotContainsString('150000', $html); // Ana's capital
     }
 
+    public function test_page_data_is_plain_utf8_and_translations_go_once_per_language(): void
+    {
+        $version = $this->get('/login')->viewData('page')['version'] ?? '';
+        $inertia = ['X-Inertia' => 'true', 'X-Requested-With' => 'XMLHttpRequest', 'X-Inertia-Version' => $version];
+
+        // First visit: Cyrillic as plain UTF-8 (not \u escapes), translations included and marked as once-props.
+        $first = $this->actingAs($this->investor)->get('/portal', $inertia)->assertOk();
+        $this->assertStringContainsString('Почетна', $first->getContent());
+        $this->assertStringNotContainsString('\u04', $first->getContent());
+        $this->assertSame('Почетна', $first->json('props.translations')['nav.home']);
+        $this->assertArrayHasKey('translations.mk', $first->json('onceProps'));
+
+        // The browser already has them: later visits leave them out.
+        $next = $this->actingAs($this->investor)->get('/portal/projects', $inertia + ['X-Inertia-Except-Once-Props' => 'translations.mk'])->assertOk();
+        $this->assertNull($next->json('props.translations'));
+
+        // After a switch to English the browser does not have "translations.en" yet, so they are sent.
+        $this->investor->forceFill(['locale' => 'en'])->save();
+        $english = $this->actingAs($this->investor)->get('/portal/projects', $inertia + ['X-Inertia-Except-Once-Props' => 'translations.mk'])->assertOk();
+        $this->assertSame('Home', $english->json('props.translations')['nav.home']);
+    }
+
     public function test_page_is_rendered_in_the_users_locale(): void
     {
         $this->investor->forceFill(['locale' => 'en'])->save();

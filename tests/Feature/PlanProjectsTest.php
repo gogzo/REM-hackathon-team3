@@ -145,6 +145,25 @@ class PlanProjectsTest extends TestCase
         $this->save([], [$this->renovation->id => 100])->assertRedirect();
     }
 
+    public function test_money_in_use_follows_a_project_rem_moved_to_another_category(): void
+    {
+        $building = $this->project($this->construction, ['funds_in_use' => true]);
+        $this->sentPlanWith($building, 30_000);
+        $rental = Category::factory()->create();
+        $building->update(['category_id' => $rental->id]);
+
+        // The plan page keeps the locked money, now under a category the sent plan does not have.
+        $this->actingAs($this->investor)->get('/portal/plan')->assertOk()->assertInertia(fn ($page) => $page
+            ->where("plan.locked.{$building->id}", 30_000)
+            ->where('plan.projects.0.category_id', $rental->id));
+
+        // Without that category the money has nowhere to stay; with it (as the plan page adds it) the plan goes through.
+        $this->save([$building->id => 30_000])->assertStatus(422)->assertJsonValidationErrors('projects');
+        $this->save([$building->id => 30_000], [$this->construction->id => 40, $this->renovation->id => 30, $rental->id => 30])->assertRedirect();
+
+        $this->assertSame([$building->id => 30_000], $this->investor->investmentPlan()->first()->projects()->pluck('amount', 'project_id')->all());
+    }
+
     public function test_admin_cannot_set_a_capital_below_the_money_in_use(): void
     {
         $admin = User::factory()->admin()->create();

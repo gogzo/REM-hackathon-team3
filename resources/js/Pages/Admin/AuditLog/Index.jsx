@@ -14,7 +14,7 @@ import { useState } from 'react';
 import Pagination from '@/Components/Pagination';
 import useT from '@/hooks/useT';
 import AdminLayout from '@/Layouts/AdminLayout';
-import { formatDate, formatDayMonth, formatEur, formatPct, localeTag } from '@/lib/format';
+import { formatDate, formatDayMonth, formatEur, formatPct, formatTime } from '@/lib/format';
 import { patternFor } from '@/lib/patterns';
 
 /** Icon per kind of record; the action's verb (created, deleted...) is in its label. */
@@ -167,7 +167,7 @@ function Rows({ rows }) {
 export default function AuditLogIndex({ logs, filters, users, actions, names }) {
     const { t, locale } = useT();
     const rowsOf = useRows(names);
-    const time = (iso) => new Intl.DateTimeFormat(localeTag(locale), { timeStyle: 'short' }).format(new Date(iso));
+    const time = (iso) => formatTime(iso, locale);
     const filter = (key, value) => router.get('/admin/audit-log', Object.fromEntries(Object.entries({ ...filters, [key]: value }).filter(([, v]) => v)), { preserveScroll: true });
     const actionLabel = (a) => {
         const text = t(`admin.audit.a.${a}`);

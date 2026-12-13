@@ -13,8 +13,24 @@ export const NEW_CATEGORY_PERCENT = 10;
 export default function usePlanDraft(plan, categories, projects, capital) {
     // Only categories REM still offers: one switched off since the plan was sent drops out of the draft.
     const activeIds = new Set(categories.map((c) => c.id));
+
+    // REM can move a project whose money is already in use into a category this plan does not have. That money
+    // cannot leave the project, so its category joins the plan with the share the money needs (and stays on);
+    // the investor then evens the plan out to 100% and sends it again.
+    const planned = new Set((plan?.allocations ?? []).map((a) => a.category_id));
+    const moved = Object.keys(plan?.locked ?? {})
+        .map((id) => projects.find((p) => p.id === Number(id)))
+        .filter((p) => p && activeIds.has(p.category_id) && !planned.has(p.category_id));
+    const neededPercent = (categoryId) => {
+        const sum = Object.entries(plan?.locked ?? {}).reduce((s, [id, a]) => (projects.find((p) => p.id === Number(id))?.category_id === categoryId ? s + a : s), 0);
+        return capital ? Math.max(1, Math.min(100, Math.ceil((sum * 100) / capital))) : 1;
+    };
+
     const form = useForm({
-        allocations: Object.fromEntries((plan?.allocations ?? []).filter((a) => activeIds.has(a.category_id)).map((a) => [a.category_id, a.percent])),
+        allocations: {
+            ...Object.fromEntries((plan?.allocations ?? []).filter((a) => activeIds.has(a.category_id)).map((a) => [a.category_id, a.percent])),
+            ...Object.fromEntries(moved.map((p) => [p.category_id, neededPercent(p.category_id)])),
+        },
         projects: Object.fromEntries(
             (plan?.projects ?? []).filter((p) => p.status === 'active').map((p) => [p.project_id, p.amount]),
         ),
@@ -116,6 +132,8 @@ export default function usePlanDraft(plan, categories, projects, capital) {
     const stepOneDone = calc.totalPercent === 100 && (capital ?? 0) >= 1000;
     // REM changed the capital after the plan was sent: the euro amounts changed, so the plan should be sent again.
     const capitalChanged = !!plan && !!capital && plan.capital !== capital;
+    // Either change means the sent plan no longer matches what REM holds, so it has to be sent again.
+    const needsResend = capitalChanged || moved.length > 0;
     const canSubmit = stepOneDone && overBudget.length === 0 && !form.processing;
     const inProjects = Object.entries(amounts).reduce((s, [id, a]) => (projectsById[id] && projectsById[id].category_id in allocations ? s + a : s), 0);
 
@@ -150,6 +168,8 @@ export default function usePlanDraft(plan, categories, projects, capital) {
         inProjects,
         stepOneDone,
         capitalChanged,
+        moved,
+        needsResend,
         canSubmit,
         submit,
     };

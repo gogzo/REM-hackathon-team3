@@ -1,5 +1,46 @@
 @import 'tailwindcss';
 
+/*
+ * Manrope, served from this site (one variable file per script instead of ten files from a font CDN).
+ * The Latin and Cyrillic files are preloaded in app.blade.php, so the text is drawn in Manrope from the
+ * first paint and does not jump when the font arrives. Only the scripts a page uses are downloaded.
+ */
+@font-face {
+    font-family: 'Manrope';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+    font-family: 'Manrope';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-wght-normal.woff2') format('woff2');
+    unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+
+@font-face {
+    font-family: 'Manrope';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Manrope';
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource-variable/manrope/files/manrope-cyrillic-ext-wght-normal.woff2') format('woff2');
+    unicode-range: U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F;
+}
+
 /* Only scan the portal's own sources, so nothing from other parts of the site leaks in. */
 @source '../views';
 @source '../js';
@@ -677,12 +718,17 @@
     .tabbar {
         padding-bottom: env(safe-area-inset-bottom);
         background: linear-gradient(to bottom, transparent 64px, var(--surface-2) 64px);
+        overflow: clip; /* the drawing reaches past both edges so it can slide */
     }
     .tabbar__bg {
         position: absolute;
         top: 0;
         left: 0;
         overflow: visible;
+        will-change: transform;
+    }
+    .tabbar__bg.is-animated {
+        transition: transform 420ms cubic-bezier(0.33, 1, 0.68, 1); /* ease-out cubic */
     }
     .tabbar__fill {
         fill: var(--surface-2);
@@ -751,7 +797,43 @@
     }
 }
 
+/* In the components layer, so utilities such as lg:hidden still win. */
+@layer components {
+    /*
+     * Content that appears or disappears inside a page (a category switched on, the mini plan in the dock, a
+     * warning under an amount) opens and closes smoothly instead of pushing everything below it at once.
+     * Usage: <div class="reveal is-open"><div>…</div></div>; give the closed one `inert` so it cannot be focused.
+     */
+    .reveal {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transition:
+            grid-template-rows 260ms var(--ease-out),
+            opacity 200ms var(--ease-out);
+    }
+    .reveal.is-open {
+        grid-template-rows: 1fr;
+        opacity: 1;
+    }
+    .reveal > * {
+        min-height: 0;
+        overflow: clip;
+        overflow-clip-margin: 6px; /* room for focus outlines */
+    }
+
+    /* Filtered results (projects search and categories) cross-fade into place instead of jumping. */
+    .vt-results {
+        view-transition-name: results;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
     *,
     *::before,
     *::after {

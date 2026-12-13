@@ -5,8 +5,12 @@ namespace App\Http\Middleware;
 use App\Enums\PlanStatus;
 use App\Http\Resources\SharedUserResource;
 use App\Models\InvestmentPlan;
+use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
+use Symfony\Component\HttpFoundation\Response;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -18,6 +22,22 @@ class HandleInertiaRequests extends Middleware
     public function version(Request $request): ?string
     {
         return parent::version($request);
+    }
+
+    /**
+     * Page data goes out as plain UTF-8. By default JSON writes every Cyrillic letter as a six-byte escape
+     * instead of two bytes, which made each response about twice its size. The first page load does the
+     * same in resources/views/app.blade.php.
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        $response = parent::handle($request, $next);
+
+        if ($response instanceof JsonResponse && $response->headers->has('X-Inertia')) {
+            $response->setEncodingOptions($response->getEncodingOptions() | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
+
+        return $response;
     }
 
     /**
@@ -36,7 +56,9 @@ class HandleInertiaRequests extends Middleware
                 'user' => fn () => $request->user() ? SharedUserResource::make($request->user())->resolve() : null,
             ],
             'locale' => $locale,
-            'translations' => fn () => self::translations($locale),
+            // Sent once per language: the browser keeps them, so later pages and prefetches leave them out (they
+            // were two thirds of every response). Keyed by locale, so switching language sends the new set.
+            'translations' => Inertia::once(fn () => self::translations($locale))->as("translations.{$locale}"),
             'demo' => (bool) config('portal.demo'),
             // Admin menu badge: plans that wait for REM's review. Only for admins, never for investors.
             'adminNav' => fn () => $request->user()?->isAdmin()
