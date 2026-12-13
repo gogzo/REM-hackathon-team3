@@ -31,6 +31,10 @@ RUN APP_KEY=base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= composer install
 
 COPY docker/render-entrypoint.sh /usr/local/bin/render-entrypoint
 RUN chmod +x /usr/local/bin/render-entrypoint
-ENV PORT=10000
+# Writable runtime locations: Laravel must not write into the app directory (read-only or foreign owner on some hosts).
+ENV PORT=10000 \
+    LARAVEL_STORAGE_PATH=/tmp/storage \
+    APP_PACKAGES_CACHE=/tmp/bootstrap/cache/packages.php \
+    APP_SERVICES_CACHE=/tmp/bootstrap/cache/services.php
 EXPOSE 10000
 CMD ["render-entrypoint"]
