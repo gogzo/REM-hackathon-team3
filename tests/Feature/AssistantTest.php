@@ -50,7 +50,7 @@ class AssistantTest extends TestCase
     {
         $messages = $this->model->requests[$step]['messages'];
 
-        return json_decode(end($messages)['content'][0]['content'], true);
+        return end($messages)['results'][0]['result'];
     }
 
     public function test_a_plain_answer_is_returned_and_kept_in_the_session(): void
@@ -74,13 +74,12 @@ class AssistantTest extends TestCase
 
         $this->ask('Hi', 'project:7')->assertOk();
 
-        $system = $this->model->requests[0]['system'];
-        $this->assertSame(Assistant::instructions(), $system[0]['text']);
-        $this->assertSame(['type' => 'ephemeral'], $system[0]['cacheControl']);
-        $this->assertStringContainsString('Investor name: '.$this->investor->name, $system[1]['text']);
-        $this->assertStringContainsString('Capital set by REM: 100000 €', $system[1]['text']);
-        $this->assertStringContainsString('Current page: project:7', $system[1]['text']);
-        $this->assertStringNotContainsString('{{', $system[0]['text']);
+        ['instructions' => $instructions, 'context' => $context] = $this->model->requests[0];
+        $this->assertSame(Assistant::instructions(), $instructions);
+        $this->assertStringContainsString('Investor name: '.$this->investor->name, $context);
+        $this->assertStringContainsString('Capital set by REM: 100000 €', $context);
+        $this->assertStringContainsString('Current page: project:7', $context);
+        $this->assertStringNotContainsString('{{', $instructions);
     }
 
     public function test_get_my_plan_returns_only_the_signed_in_investors_plan(): void
@@ -218,16 +217,16 @@ class FakeChatModel implements ChatModel
     /** @var list<array<string, mixed>> */
     public array $script = [];
 
-    /** @var list<array{system: array, tools: array, messages: array}> */
+    /** @var list<array{instructions: string, context: string, tools: array, messages: array}> */
     public array $requests = [];
 
-    public function respond(array $system, array $tools, array $messages): array
+    public function respond(string $instructions, string $context, array $tools, array $messages): array
     {
-        $this->requests[] = compact('system', 'tools', 'messages');
+        $this->requests[] = compact('instructions', 'context', 'tools', 'messages');
         $step = array_shift($this->script) ?? ['text' => ''];
 
         if (! empty($step['refusal'])) {
-            return ['stop_reason' => 'refusal', 'content' => [], 'text' => '', 'tool_uses' => []];
+            return ['stop_reason' => 'refusal', 'raw' => [], 'text' => '', 'tool_uses' => []];
         }
 
         if (isset($step['tool'])) {
@@ -235,12 +234,12 @@ class FakeChatModel implements ChatModel
 
             return [
                 'stop_reason' => 'tool_use',
-                'content' => [['type' => 'tool_use', 'id' => $id, 'name' => $step['tool'], 'input' => $step['input']]],
+                'raw' => [['functionCall' => ['id' => $id, 'name' => $step['tool'], 'args' => $step['input']]]],
                 'text' => '',
                 'tool_uses' => [['id' => $id, 'name' => $step['tool'], 'input' => $step['input']]],
             ];
         }
 
-        return ['stop_reason' => 'end_turn', 'content' => [['type' => 'text', 'text' => $step['text']]], 'text' => $step['text'], 'tool_uses' => []];
+        return ['stop_reason' => 'end_turn', 'raw' => [['text' => $step['text']]], 'text' => $step['text'], 'tool_uses' => []];
     }
 }

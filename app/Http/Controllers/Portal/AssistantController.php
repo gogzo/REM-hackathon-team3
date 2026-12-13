@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Portal;
 
-use Anthropic\Core\Exceptions\AnthropicException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\AssistantMessageRequest;
 use App\Services\Assistant\Assistant;
+use App\Services\Assistant\ModelUnavailable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -28,12 +28,12 @@ class AssistantController extends Controller
                 trim($request->validated('message')),
                 $request->validated('current_page'),
             );
-        } catch (AnthropicException $e) {
+        } catch (ModelUnavailable $e) {
             // The model could not be reached (key, network, overload). The investor sees a calm message;
             // the details stay in the log, never in the response.
-            Log::warning('assistant.unavailable', ['user_id' => $request->user()->id, 'error' => $e::class, 'message' => $e->getMessage()]);
+            Log::warning('assistant.unavailable', ['user_id' => $request->user()->id, 'message' => $e->getMessage()]);
 
-            return response()->json(['message' => __('assistant.unavailable')], 503);
+            return response()->json(['message' => __('assistant.unavailable')], 503, options: JSON_UNESCAPED_UNICODE);
         }
 
         return response()->json($answer, options: JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

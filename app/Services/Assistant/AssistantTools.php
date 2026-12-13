@@ -44,7 +44,7 @@ class AssistantTools
         private Auditor $auditor,
     ) {}
 
-    /** Tool definitions for the Messages API (the PHP SDK takes camelCase keys). */
+    /** Tool definitions: name, description and a JSON schema for the arguments (left out when there are none). */
     public static function definitions(): array
     {
         $allocations = [
@@ -71,23 +71,20 @@ class AssistantTools
                 'required' => ['project_id', 'amount'],
             ],
         ];
-        $none = ['type' => 'object', 'properties' => new \stdClass];
 
         return [
             [
                 'name' => 'get_my_plan',
                 'description' => "The signed-in investor's capital and plan: status, dates, allocations with euros and historical returns, simulated (weighted) return, amounts placed in projects, locked money and warnings (capital_changed, category_inactive, project_moved, project_completed). Call it before answering anything about the investor's own numbers.",
-                'inputSchema' => $none,
             ],
             [
                 'name' => 'list_categories',
                 'description' => 'The categories REM currently offers, with id, slug, names and historical average return.',
-                'inputSchema' => $none,
             ],
             [
                 'name' => 'list_projects',
                 'description' => "REM's projects with progress, target or actual return, and the investor's own amount in each (my_amount, my_locked).",
-                'inputSchema' => [
+                'parameters' => [
                     'type' => 'object',
                     'properties' => [
                         'status' => ['type' => 'string', 'enum' => ['active', 'completed']],
@@ -100,7 +97,7 @@ class AssistantTools
             [
                 'name' => 'get_project',
                 'description' => "One project with its description, latest updates and the investor's own amount in it.",
-                'inputSchema' => [
+                'parameters' => [
                     'type' => 'object',
                     'properties' => ['project_id' => ['type' => 'integer']],
                     'required' => ['project_id'],
@@ -109,7 +106,7 @@ class AssistantTools
             [
                 'name' => 'get_latest_updates',
                 'description' => 'The latest project news, newest first.',
-                'inputSchema' => [
+                'parameters' => [
                     'type' => 'object',
                     'properties' => [
                         'limit' => ['type' => 'integer', 'description' => '1-20, default 5.'],
@@ -120,7 +117,7 @@ class AssistantTools
             [
                 'name' => 'simulate_plan',
                 'description' => 'What-if: the figures a plan would have (percent and euros per category, simulated return) and the validation errors the plan page would show. Never saves anything.',
-                'inputSchema' => [
+                'parameters' => [
                     'type' => 'object',
                     'properties' => ['allocations' => $allocations, 'projects' => $projects],
                     'required' => ['allocations'],
@@ -129,7 +126,7 @@ class AssistantTools
             [
                 'name' => 'prepare_plan_draft',
                 'description' => "Pre-fills the plan page in the investor's browser for them to review. Never sends the plan. Use only with values the investor chose or confirmed.",
-                'inputSchema' => [
+                'parameters' => [
                     'type' => 'object',
                     'properties' => ['allocations' => $allocations, 'projects' => $projects],
                     'required' => ['allocations'],
@@ -138,7 +135,7 @@ class AssistantTools
             [
                 'name' => 'open_page',
                 'description' => 'Shows a button in the chat that opens a portal page (or one project).',
-                'inputSchema' => [
+                'parameters' => [
                     'type' => 'object',
                     'properties' => [
                         'page' => ['type' => 'string', 'enum' => array_keys(self::PAGES)],

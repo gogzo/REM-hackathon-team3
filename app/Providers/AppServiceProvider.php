@@ -8,7 +8,7 @@ use App\Models\Project;
 use App\Models\ProjectUpdate;
 use App\Models\User;
 use App\Services\Assistant\ChatModel;
-use App\Services\Assistant\ClaudeChatModel;
+use App\Services\Assistant\GeminiChatModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -20,7 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // The assistant's language model. Tests swap in a fake.
-        $this->app->singleton(ChatModel::class, ClaudeChatModel::class);
+        $this->app->singleton(ChatModel::class, GeminiChatModel::class);
     }
 
     public function boot(): void

@@ -38,11 +38,11 @@ class Assistant
 
         $tools = new AssistantTools($user, $this->calculator, $this->rules, $this->auditor);
         $messages = $history;
-        $system = $this->system($user, $currentPage);
+        $context = $this->context($user, $currentPage);
         $reply = null;
 
         for ($step = 0; $step < self::MAX_STEPS; $step++) {
-            $response = $this->model->respond($system, AssistantTools::definitions(), $messages);
+            $response = $this->model->respond(self::instructions(), $context, AssistantTools::definitions(), $messages);
 
             if ($response['stop_reason'] === 'refusal') {
                 $reply = __('assistant.refusal');
@@ -54,19 +54,13 @@ class Assistant
                 break;
             }
 
-            // All results of one step go back in a single user message.
+            // All results of one step go back together, after the model's output unchanged.
             $results = [];
             foreach ($response['tool_uses'] as $use) {
-                $result = $tools->run($use['name'], $use['input']);
-                $results[] = [
-                    'type' => 'tool_result',
-                    'toolUseID' => $use['id'],
-                    'content' => json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRESERVE_ZERO_FRACTION),
-                    'isError' => isset($result['error']),
-                ];
+                $results[] = ['id' => $use['id'], 'name' => $use['name'], 'result' => $tools->run($use['name'], $use['input'])];
             }
-            $messages[] = ['role' => 'assistant', 'content' => $response['content']];
-            $messages[] = ['role' => 'user', 'content' => $results];
+            $messages[] = ['role' => 'assistant', 'raw' => $response['raw']];
+            $messages[] = ['role' => 'tool', 'results' => $results];
         }
 
         $reply = $reply ?: __('assistant.no_answer');
@@ -88,17 +82,13 @@ class Assistant
         $session->forget(self::SESSION_KEY);
     }
 
-    /**
-     * The fixed instructions first (cached across requests and investors), then this investor's facts.
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function system(User $user, ?string $currentPage): array
+    /** This investor's facts, sent after the fixed instructions (which stay the same, so they can be cached). */
+    private function context(User $user, ?string $currentPage): string
     {
         $plan = $user->investmentPlan;
         $capital = $user->capital;
 
-        $context = implode("\n", [
+        return implode("\n", [
             'INVESTOR CONTEXT',
             'Investor name: '.$user->name,
             'Interface language: '.app()->getLocale(),
@@ -110,11 +100,6 @@ class Assistant
             'Today: '.now()->toDateString(),
             'Current page: '.($currentPage ?: 'unknown'),
         ]);
-
-        return [
-            ['type' => 'text', 'text' => self::instructions(), 'cacheControl' => ['type' => 'ephemeral']],
-            ['type' => 'text', 'text' => $context],
-        ];
     }
 
     public static function instructions(): string
