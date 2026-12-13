@@ -1,0 +1,17 @@
+.git
+node_modules
+vendor
+.env
+.env.*
+!.env.example
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+database/*.sqlite
+public/hot
+public/build
+tests
+design-reference
+docs
+anim
