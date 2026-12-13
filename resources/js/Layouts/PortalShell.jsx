@@ -1,6 +1,7 @@
 import { BlueprintIcon, BuildingsIcon, ChartBarIcon, HouseLineIcon, SignOutIcon, UserCircleIcon } from '@phosphor-icons/react';
 import { Link, usePage } from '@inertiajs/react';
 import { useLayoutEffect, useRef, useState } from 'react';
+import AssistantPanel from '@/Components/AssistantPanel';
 import Brand from '@/Components/Brand';
 import LanguageSwitch from '@/Components/LanguageSwitch';
 import TabBar from '@/Components/TabBar';
@@ -101,6 +102,7 @@ export default function PortalShell({ children }) {
                             <Brand />
                         </span>
                         <span className="flex-1" />
+                        <AssistantPanel />
                         <span className="lg:hidden">
                             <LanguageSwitch />
                         </span>

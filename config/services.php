@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // REM Помошник, the investor portal's assistant. The key lives only here, on the server.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ASSISTANT_MODEL', 'claude-opus-5-5'),
+        'effort' => env('ASSISTANT_EFFORT', 'medium'),
+    ],
+
 ];
