@@ -34,6 +34,11 @@ Route::middleware(['auth', 'role:investor'])->prefix('portal')->name('portal.')-
     Route::get('/profile', [Portal\ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [Portal\ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [Portal\ProfileController::class, 'password'])->middleware('throttle:6,1')->name('profile.password');
+
+    // REM Помошник: the model runs on the server with tools scoped to the signed-in investor.
+    Route::get('/assistant', [Portal\AssistantController::class, 'index'])->name('assistant.index');
+    Route::post('/assistant', [Portal\AssistantController::class, 'store'])->middleware('throttle:20,1')->name('assistant.store');
+    Route::delete('/assistant', [Portal\AssistantController::class, 'destroy'])->name('assistant.destroy');
 });
 
 // REM administration. Every write is validated by a FormRequest and written to the audit log.
