@@ -102,12 +102,19 @@ server {
     gzip_proxied any;
     gzip_types application/json application/javascript text/css image/svg+xml text/plain;
 
-    # Built assets have a content hash in their name, so the browser may keep them for a year.
-    location /build/ {
-        expires 1y;
-        add_header Cache-Control "public, immutable";
+    # Built assets have a content hash in their name, so the browser keeps them for a year and never asks again.
+    # ^~ so the regex location below does not take these files.
+    location ^~ /build/assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
         access_log off;
         try_files $uri =404;
+    }
+
+    # Other static files (favicon, images placed in public/): 30 days, then a "304 Not Modified" check.
+    location ~* \.(?:jpe?g|png|gif|webp|avif|svg|ico|woff2?|css|js)$ {
+        add_header Cache-Control "public, max-age=2592000";
+        access_log off;
+        try_files $uri /index.php?$query_string;
     }
 
     location / {
@@ -126,6 +133,34 @@ server {
 ```bash
 sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d portal.example.com   # HTTPS certificate and redirect from http
+```
+
+### What the browser keeps (returning visitors)
+
+| What | Kept | Set by |
+| --- | --- | --- |
+| JS, CSS and the Manrope font (`/build/assets/*`, hashed names) | 1 year, never re-checked; a deploy changes the names | nginx above / `public/.htaccess` |
+| Favicon and other static files | 30 days, then a 304 check | nginx above / `public/.htaccess` |
+| Pages (HTML) and Inertia visits (JSON) | re-checked on every visit; an unchanged page is an empty `304 Not Modified` | `app/Http/Middleware/RevalidatePages.php` (ETag, `no-cache, private`) |
+| The tabs' pages and pages under the pointer | memory of the open tab, 1 minute, flushed after any change | `useNavTransition`, `prefetch` on links |
+| Pages in the tab's history (Back button) | encrypted with a key that logging out deletes, so Back after logout goes to the login page | `config/inertia.php` (`history.encrypt`, on in production), `Inertia::clearHistory()` in `LoginController::destroy` |
+| Project photos (Unsplash) | by Unsplash's own cache headers | Unsplash |
+
+History encryption uses the browser's crypto API, which needs HTTPS: it is on by default only when
+`APP_ENV=production`. Set `INERTIA_ENCRYPT_HISTORY=false` if production ever has to run on plain HTTP, or `true`
+to try it locally (works on 127.0.0.1).
+
+On Apache nothing needs configuring: `public/.htaccess` sets the same headers and compression (needs `mod_headers`,
+`mod_deflate`, optionally `mod_brotli`, and `AllowOverride All`). Pages are personal: keep them out of any shared
+cache (CDN, Varnish); `/build` files are safe for one.
+
+Check after deploying:
+
+```bash
+curl -sI https://portal.example.com/build/assets/<any file>.js | grep -i cache-control   # public, max-age=31536000, immutable
+curl -sI https://portal.example.com/login | grep -i 'etag\|cache-control'                 # ETag: W/"..." and no-cache, private
+curl -s -o /dev/null -w '%{http_code}
+' -H 'If-None-Match: <that ETag>' https://portal.example.com/login   # 304
 ```
 
 ## 7. Queue worker (mail)

@@ -242,7 +242,7 @@ export default function AuditLogIndex({ logs, filters, users, actions, names }) 
                                                             <>
                                                                 <span className="text-ink-3"> · </span>
                                                                 {log.subject.url ? (
-                                                                    <Link href={log.subject.url} className="font-medium underline decoration-line-2 underline-offset-4 hover:decoration-ink">
+                                                                    <Link prefetch href={log.subject.url} className="font-medium underline decoration-line-2 underline-offset-4 hover:decoration-ink">
                                                                         {log.subject.label}
                                                                     </Link>
                                                                 ) : (

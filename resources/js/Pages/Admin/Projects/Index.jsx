@@ -17,7 +17,7 @@ export default function ProjectsIndex({ projects, filters }) {
             key: 'name',
             label: t('admin.field.name'),
             render: (p) => (
-                <Link href={`/admin/projects/${p.id}/edit`} className="font-medium underline-offset-4 hover:underline">
+                <Link prefetch href={`/admin/projects/${p.id}/edit`} className="font-medium underline-offset-4 hover:underline">
                     {p.name}
                     <span className="block text-sm font-normal text-ink-2">{pick(p, 'location')}</span>
                 </Link>
@@ -34,7 +34,7 @@ export default function ProjectsIndex({ projects, filters }) {
             align: 'right',
             render: (p) => (
                 <div className="flex justify-end gap-2">
-                    <Link href={`/admin/projects/${p.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">{t('common.edit')}</Link>
+                    <Link prefetch href={`/admin/projects/${p.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">{t('common.edit')}</Link>
                     <DeleteButton url={`/admin/projects/${p.id}`} name={p.name} />
                 </div>
             ),
@@ -47,7 +47,7 @@ export default function ProjectsIndex({ projects, filters }) {
             actions={
                 <>
                     <StatusFilter path="/admin/projects" value={filters.status} options={['active', 'completed']} labelKey="projects.status" />
-                    <Link href="/admin/projects/create" className="btn-primary">
+                    <Link prefetch href="/admin/projects/create" className="btn-primary">
                         <PlusIcon aria-hidden="true" /> {t('admin.projects.new')}
                     </Link>
                 </>

@@ -152,7 +152,11 @@ return [
 
     'history' => [
 
-        'encrypt' => (bool) env('INERTIA_ENCRYPT_HISTORY', false),
+        // On in production: the tab's history holds each visited page's data, so without it the Back button
+        // showed an investor's pages again after logging out. Logging out (LoginController::destroy) deletes
+        // the key, so those entries can no longer be read and Back asks the server (which sends to /login).
+        // It needs HTTPS (the browser's crypto API); production runs on HTTPS (HSTS in SecurityHeaders).
+        'encrypt' => (bool) env('INERTIA_ENCRYPT_HISTORY', env('APP_ENV') === 'production'),
 
     ],
 

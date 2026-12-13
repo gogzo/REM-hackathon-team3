@@ -16,7 +16,7 @@ export default function Overview({ counts }) {
                 <StatTile label={t('admin.overview.awaiting_review')} value={counts.plans_awaiting_review} />
             </div>
             {counts.plans_awaiting_review > 0 && (
-                <Link href="/admin/plans?status=submitted" className="btn-primary mt-6">
+                <Link prefetch href="/admin/plans?status=submitted" className="btn-primary mt-6">
                     {t('admin.overview.review_plans')} <ArrowRightIcon aria-hidden="true" />
                 </Link>
             )}

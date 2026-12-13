@@ -21,7 +21,7 @@ export default function ProjectCard({ project }) {
                 <span className={`tag ml-auto ${completed ? 'tag--actual' : 'tag--target'}`}>{t(`projects.status.${project.status}`)}</span>
             </p>
             <h2 className="mt-1.5 text-xl leading-snug font-bold tracking-[-0.01em] text-ink">
-                <Link href={`/portal/projects/${project.id}`} className="outline-none after:absolute after:inset-0 after:content-[''] group-hover:underline group-hover:decoration-line-2 group-hover:underline-offset-4 focus-visible:underline">
+                <Link prefetch href={`/portal/projects/${project.id}`} className="outline-none after:absolute after:inset-0 after:content-[''] group-hover:underline group-hover:decoration-line-2 group-hover:underline-offset-4 focus-visible:underline">
                     {project.name}
                 </Link>
             </h2>

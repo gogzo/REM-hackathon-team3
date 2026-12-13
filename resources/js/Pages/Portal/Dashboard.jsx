@@ -106,7 +106,7 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                     <h2 id="projects-h" className="type-h3">
                                         {t('dashboard.projects_title')}
                                     </h2>
-                                    <Link href="/portal/plan?step=projects" className="link">
+                                    <Link prefetch href="/portal/plan?step=projects" className="link">
                                         {t('dashboard.projects_edit')} <ArrowRightIcon aria-hidden="true" />
                                     </Link>
                                 </div>
@@ -116,7 +116,7 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                                     <ul>
                                         {inProjects.map((p) => (
                                             <li key={p.project_id} className="border-t border-line last:border-b">
-                                                <Link href={`/portal/projects/${p.project_id}`} className="flex min-h-14 items-center gap-3 py-3 hover:bg-surface-2/60">
+                                                <Link prefetch href={`/portal/projects/${p.project_id}`} className="flex min-h-14 items-center gap-3 py-3 hover:bg-surface-2/60">
                                                     <span className={`swatch self-start mt-1 ${patternFor(categoryOf[p.category_id] ?? { id: p.category_id })}`} aria-hidden="true" />
                                                     <span className="min-w-0 flex-1">
                                                         <span className="block font-bold text-ink [overflow-wrap:anywhere]">{p.name}</span>
@@ -208,7 +208,7 @@ export default function Dashboard({ plan, capital, stats, updates }) {
                             <ol>
                                 {updates.map((u) => (
                                     <li key={u.id} className="border-t border-line last:border-b">
-                                        <Link href={`/portal/projects/${u.project.id}`} className="grid min-h-12 grid-cols-[60px_1fr] gap-3 py-3 hover:bg-surface-2/60">
+                                        <Link prefetch href={`/portal/projects/${u.project.id}`} className="grid min-h-12 grid-cols-[60px_1fr] gap-3 py-3 hover:bg-surface-2/60">
                                             <time dateTime={u.published_at} className="mono pt-0.5 text-sm text-ink-3 uppercase">
                                                 {formatDayMonth(u.published_at, locale)}
                                             </time>

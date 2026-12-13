@@ -34,6 +34,12 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
+        // The tab keeps the pages visited (Inertia history) and prefetched. This deletes the history's key
+        // (history encryption, config/inertia.php, on in production) and the prefetched pages, so the Back
+        // button after logout goes to the login page instead of showing this investor's pages.
+        // After invalidate(): it is a session flag that the login page's response carries to the browser.
+        Inertia::clearHistory();
+
         return redirect('/login');
     }
 }

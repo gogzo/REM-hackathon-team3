@@ -13,7 +13,7 @@ export default function ProjectUpdatesList({ project }) {
         <Card
             title={t('admin.projects.updates')}
             action={
-                <Link href={`/admin/projects/${project.id}/updates/create`} className="btn-secondary min-h-9 px-3 text-sm">
+                <Link prefetch href={`/admin/projects/${project.id}/updates/create`} className="btn-secondary min-h-9 px-3 text-sm">
                     <PlusIcon aria-hidden="true" /> {t('admin.updates.new')}
                 </Link>
             }
@@ -30,7 +30,7 @@ export default function ProjectUpdatesList({ project }) {
                                 <p className="text-ink-2">{u.title_en}</p>
                             </div>
                             <div className="flex shrink-0 gap-2">
-                                <Link href={`/admin/projects/${project.id}/updates/${u.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">{t('common.edit')}</Link>
+                                <Link prefetch href={`/admin/projects/${project.id}/updates/${u.id}/edit`} className="btn-secondary min-h-9 px-3 text-sm">{t('common.edit')}</Link>
                                 <DeleteButton url={`/admin/projects/${project.id}/updates/${u.id}`} name={u.title_mk} />
                             </div>
                         </li>

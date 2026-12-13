@@ -49,11 +49,11 @@ export default function Projects({ projects, categories, filters, counts }) {
                     <input id="project-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('projects.search')} className="input pl-11" />
                 </div>
                 <nav aria-label={t('projects.category')} className="-mx-5 flex scroll-px-5 gap-2 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
-                    <Link href={query({ ...filters, q, category: '' })} preserveScroll viewTransition aria-current={!filters.category ? 'page' : undefined} className={chip(!filters.category)}>
+                    <Link prefetch href={query({ ...filters, q, category: '' })} preserveScroll viewTransition aria-current={!filters.category ? 'page' : undefined} className={chip(!filters.category)}>
                         {t('projects.all_categories')}
                     </Link>
                     {categories.map((c) => (
-                        <Link
+                        <Link prefetch
                             key={c.id}
                             href={query({ ...filters, q, category: c.slug })}
                             preserveScroll
